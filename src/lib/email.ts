@@ -188,6 +188,47 @@ export async function sendUrgentSafetyAlert(params: {
   }
 }
 
+/**
+ * Skickar ETT mejl som en del av ett massutskick till alla aktiva
+ * medlemmar (se src/lib/broadcast.ts, /admin/broadcast) - fritt ämne och
+ * meddelande, till skillnad från de fasta mallarna ovan. Samma
+ * no-op-om-ingen-nyckel-mönster som resten av filen.
+ */
+export async function sendBroadcastEmail(
+  to: string,
+  subject: string,
+  message: string,
+  linkUrl?: string | null
+): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
+
+  if (!apiKey) {
+    console.log(`[e-post ej konfigurerad] Massutskick till ${to}: ${subject}`);
+    return;
+  }
+
+  const linkHtml = linkUrl ? `<p><a href="${linkUrl}">${linkUrl}</a></p>` : "";
+
+  const res = await fetch(RESEND_API_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: FROM_ADDRESS,
+      to,
+      subject: `${subject} – Velvetine`,
+      html: `<p>${message.replace(/\n/g, "<br>")}</p>${linkHtml}`,
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Resend API error: ${res.status} ${text}`);
+  }
+}
+
 export async function sendNewMessageEmail(
   to: string,
   senderName: string,

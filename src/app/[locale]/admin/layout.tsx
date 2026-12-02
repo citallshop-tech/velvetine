@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin/verifications", label: "Verifieringar" },
   { href: "/admin/safety-flags", label: "Säkerhetsflaggor" },
   { href: "/admin/reports", label: "Rapporter" },
+  { href: "/admin/broadcast", label: "Meddela alla" },
 ];
 
 export default async function AdminLayout({

@@ -6,10 +6,16 @@
  * doesn't already have a stripePriceId. Safe to re-run - items that
  * already have a price ID are skipped.
  */
+import "dotenv/config";
 import Stripe from "stripe";
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
-const prisma = new PrismaClient();
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL!,
+  ssl: { rejectUnauthorized: false },
+});
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   const secretKey = process.env.STRIPE_SECRET_KEY;

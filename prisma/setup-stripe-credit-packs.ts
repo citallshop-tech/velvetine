@@ -10,10 +10,16 @@
  * from the store: a pack tops up User.giftCredits, it's never "owned" or
  * equipped like a frame/chat theme.
  */
+import "dotenv/config";
 import Stripe from "stripe";
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
-const prisma = new PrismaClient();
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL!,
+  ssl: { rejectUnauthorized: false },
+});
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   const secretKey = process.env.STRIPE_SECRET_KEY;
