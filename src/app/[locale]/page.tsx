@@ -34,6 +34,9 @@ export default async function Home({
           {c("logotype")}
         </span>
         <nav className="flex items-center gap-6">
+          <Link href="/discover" className="text-sm text-ivory-muted hover:text-ivory transition-colors">
+            {t("browseCourses")}
+          </Link>
           <Link href="/login" className="text-sm text-ivory-muted hover:text-ivory transition-colors">
             {t("login")}
           </Link>
@@ -50,9 +53,16 @@ export default async function Home({
           <p className="text-lg text-ivory-muted max-w-xl mb-10 leading-relaxed">
             {t("heroSubtitle")}
           </p>
+          {/* RÄTTAD 2026-12-03 (på Christoffers begäran: "hur kommer kunder
+              till kurserna??") - hemsidan hade tidigare bara "Skapa
+              konto"/"Logga in", ingen länk alls för en potentiell deltagare
+              att faktiskt SE en kurs innan de registrerar sig blint. */}
           <div className="flex flex-wrap items-center gap-4">
+            <Link href="/discover">
+              <Button variant="primary">{t("browseCourses")}</Button>
+            </Link>
             <Link href="/register">
-              <Button variant="primary">{t("applyMembership")}</Button>
+              <Button variant="ghost">{t("applyMembership")}</Button>
             </Link>
             <Link href="/login">
               <Button variant="ghost">{t("alreadyMember")}</Button>

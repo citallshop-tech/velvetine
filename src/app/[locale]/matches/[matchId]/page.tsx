@@ -17,6 +17,13 @@ import { JoinCourseButton } from "@/components/JoinCourseButton";
 //   3. Väntande förfrågan (PENDING) - "väntar på godkännande".
 //   4. Nekad/utkastad (REJECTED/REMOVED) - kan inte gå med igen själv.
 //   5. Ingen förfrågan alls - kursinfo + "Begär att gå med".
+//
+// RÄTTAD 2026-12-03 (tredje passet, se discover/page.tsx) - krävde
+// tidigare inloggning för att ens SE en kurs, vilket gjorde det omöjligt
+// för en kursledare att dela en länk till sin egen kurs med en
+// potentiell deltagare. Sidan är nu publik (läge 6 nedan); bara
+// chatt/video och "gå med"-steget kräver ett konto.
+//   6. Anonym besökare - kursinfo + "Skapa konto för att gå med".
 export default async function CourseDetailPage({
   params,
 }: {
@@ -24,10 +31,6 @@ export default async function CourseDetailPage({
 }) {
   const { locale, matchId: courseId } = await params;
   const userId = await getSessionUserId();
-  if (!userId) {
-    redirect({ href: "/login", locale });
-    return;
-  }
 
   const course = await prisma.course.findUnique({
     where: { id: courseId },
@@ -39,19 +42,22 @@ export default async function CourseDetailPage({
     return;
   }
 
-  const isInstructor = course.instructorId === userId;
-  const enrollment = isInstructor
-    ? null
-    : await prisma.enrollment.findUnique({
-        where: { courseId_userId: { courseId, userId } },
-      });
+  const isInstructor = userId !== null && course.instructorId === userId;
+  const enrollment =
+    isInstructor || !userId
+      ? null
+      : await prisma.enrollment.findUnique({
+          where: { courseId_userId: { courseId, userId } },
+        });
 
   const hasAccess = isInstructor || enrollment?.status === "ACTIVE";
 
   const h = await getTranslations("Header");
   const c = await getTranslations("Course");
 
-  const me = await prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } });
+  const me = userId
+    ? await prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } })
+    : null;
 
   let initialMessages: {
     id: string;
@@ -76,18 +82,20 @@ export default async function CourseDetailPage({
       senderName: m.sender.displayName,
       createdAt: m.createdAt.toISOString(),
     }));
-    await prisma.enrollment.updateMany({
-      where: { courseId, userId },
-      data: { lastReadAt: new Date() },
-    });
+    if (userId) {
+      await prisma.enrollment.updateMany({
+        where: { courseId, userId },
+        data: { lastReadAt: new Date() },
+      });
+    }
   }
 
   return (
     <div className="min-h-screen flex flex-col px-6 pt-10">
       <div className="max-w-md mx-auto w-full">
         <AppHeader
-          backHref="/matches"
-          backLabel={h("myCourses")}
+          backHref={userId ? "/matches" : "/discover"}
+          backLabel={userId ? h("myCourses") : h("browse")}
           rightNav={
             <span className="text-ivory text-sm truncate max-w-[50%]">{course.title}</span>
           }
@@ -101,7 +109,7 @@ export default async function CourseDetailPage({
         </div>
       </div>
 
-      {hasAccess ? (
+      {hasAccess && userId ? (
         <CourseDetailClient
           courseId={courseId}
           currentUserId={userId}
@@ -112,7 +120,19 @@ export default async function CourseDetailPage({
         />
       ) : (
         <div className="max-w-md mx-auto w-full px-1 pb-10">
-          {!enrollment && (
+          {!userId && (
+            <div className="border border-border rounded-sm bg-surface p-4">
+              <p className="text-ivory-muted text-sm mb-3">{course.description}</p>
+              <p className="text-ivory-muted text-sm mb-4">{c("paymentNotice")}</p>
+              <Link
+                href="/register"
+                className="block w-full text-center py-3 rounded-sm bg-wine text-ivory hover:bg-wine-bright transition-colors text-sm"
+              >
+                {c("createAccountToJoin")}
+              </Link>
+            </div>
+          )}
+          {userId && !enrollment && (
             <div className="border border-border rounded-sm bg-surface p-4">
               <p className="text-ivory-muted text-sm mb-3">{course.description}</p>
               <p className="text-ivory-muted text-sm mb-4">{c("paymentNotice")}</p>

@@ -40,7 +40,9 @@
     "visitors": "Profile visitors",
     "store": "Store",
     "admin": "Admin",
-    "logout": "Log out"
+    "logout": "Log out",
+    "login": "Log in",
+    "register": "Create account"
   },
   "AccountActions": {
     "sectionIntro": "Want to take a break, or close your account for good?",
@@ -94,7 +96,8 @@
     "step2Body": "No one joins a course without approval — and the course leader can remove anyone at any time.",
     "step3Title": "Learn and collaborate together",
     "step3Body": "Group chat, private messages and video calls are included. Velvetine only charges the course leader a monthly fee.",
-    "copyright": "Velvetine"
+    "copyright": "Velvetine",
+    "browseCourses": "Browse courses"
   },
   "Register": {
     "title": "Create account",
@@ -222,7 +225,7 @@
     "termsLinkLabel": "Read the terms"
   },
   "Pricing": {
-    "title": "Pricing for course leaders",
+    "title": "Pricing and course leader tiers",
     "subtitle": "What each tier actually gives you as a course leader - not just a price.",
     "perMonth": "SEK/mo",
     "requiresApplication": "Requires an approved application (approved instantly if the account is in good standing)",
@@ -261,7 +264,7 @@
   },
   "Profile": {
     "title": "Edit profile",
-    "subtitle": "This is what others see about you in the browse feed.",
+    "subtitle": "This is what others see about you in your courses.",
     "bioLabel": "About you",
     "bioPlaceholder": "Write a few lines about yourself...",
     "heightLabel": "Height (cm)",
@@ -311,26 +314,16 @@
     "promptPlaceholder": "Your answer...",
     "interestsTitle": "Interests",
     "interestsSubtitle": "Shown on your profile.",
-    "photosTitle": "Photos",
-    "photosSubtitle": "Up to 6 photos. The first one becomes your main photo.",
-    "primaryLabel": "Main photo",
-    "makePrimary": "Make main photo",
+    "photosTitle": "Profile photo",
+    "photosSubtitle": "A photo shown next to your name in group chat and course listings.",
     "removePhoto": "Remove",
     "uploadingPhoto": "Uploading...",
-    "maxPhotos": "Max 6 photos — remove one to add another.",
     "backToProfile": "My profile",
     "previewTitle": "This is how your profile looks to others",
     "exportTitle": "Download your data",
     "exportBody": "Get everything you've added to Velvetine in a file (JSON) - your right to data portability under GDPR.",
     "exportButton": "Download",
-    "verificationTitle": "Verify your identity",
-    "verificationBody": "Upload a current selfie of yourself - our team manually compares it to your profile photos. A verified profile gets a checkmark next to the name, so others know you are who you say.",
-    "verificationUpload": "Upload selfie",
-    "verificationPending": "Sent, awaiting review.",
-    "verificationVerified": "Verified ✓",
-    "verificationFailed": "Couldn't be verified - try a clearer photo where your face is clearly visible.",
-    "verificationUploading": "Uploading...",
-    "verifiedTitle": "Verified"
+    "changePhoto": "Change photo"
   },
   "Showcase": {
     "title": "Your passions",
@@ -411,7 +404,8 @@
     "removeParticipant": "Remove",
     "actionFailed": "That couldn't be done.",
     "startVideoCall": "Start video call",
-    "closeVideoCall": "End video call"
+    "closeVideoCall": "End video call",
+    "createAccountToJoin": "Create an account to join"
   },
   "CreateCourse": {
     "title": "Create a course",

@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Link, redirect } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { getSessionUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getCourseCatalog, getDistinctCourseCategories, type CourseCatalogFilters } from "@/lib/discovery";
@@ -11,6 +11,14 @@ import { AppHeader } from "@/components/AppHeader";
 
 // OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - kurskatalog
 // istället för swipe-flöde. Samma sök-via-URL-mönster som tidigare.
+//
+// RÄTTAD 2026-12-03 (tredje passet, på Christoffers begäran: "hur kommer
+// kunder till kurserna?? denna är väl bara byggd så kursledare kan göra
+// saker men inget annat") - krävde tidigare inloggning för att ens SE
+// katalogen, vilket betyder att ingen potentiell deltagare någonsin
+// kunde hitta en kurs utan att först skapa ett konto blint. Katalogen är
+// nu publik (ingen inloggning krävs för att bläddra/söka) - bara
+// "gå med"-steget kräver ett konto, se DiscoverDeck.tsx.
 
 function parseFilters(searchParams: Record<string, string | string[] | undefined>): CourseCatalogFilters {
   const categoryRaw = searchParams.category;
@@ -32,25 +40,25 @@ export default async function DiscoverPage({
 }) {
   const { locale } = await params;
   const userId = await getSessionUserId();
-  if (!userId) {
-    redirect({ href: "/login", locale });
-    return;
-  }
 
   const filters = parseFilters(await searchParams);
 
   const [courses, categories, viewer] = await Promise.all([
     getCourseCatalog(filters),
     getDistinctCourseCategories(),
-    prisma.user.findUnique({
-      where: { id: userId },
-      select: { emailVerified: true, isAdmin: true },
-    }),
+    userId
+      ? prisma.user.findUnique({
+          where: { id: userId },
+          select: { emailVerified: true, isAdmin: true },
+        })
+      : Promise.resolve(null),
   ]);
 
   const e = await getTranslations("EmailVerification");
 
-  if (!viewer?.emailVerified) {
+  // E-postverifieringskravet gäller bara den som faktiskt är inloggad -
+  // en anonym besökare som bara bläddrar har ingen e-post att verifiera.
+  if (userId && !viewer?.emailVerified) {
     return (
       <div className="min-h-screen px-6 py-10">
         <div className="max-w-md mx-auto">
@@ -86,18 +94,29 @@ export default async function DiscoverPage({
     <div className="min-h-screen px-6 py-10">
       <div className="max-w-md mx-auto">
         <AppHeader
-          backHref="/dashboard"
+          backHref={userId ? "/dashboard" : "/"}
           rightNav={
-            <>
-              <Link href="/matches" className="text-sm text-ivory-muted hover:text-gold">
-                {h("myCourses")}
-              </Link>
-              {viewer.isAdmin && (
-                <Link href="/admin" className="text-sm text-gold hover:text-gold-bright">
-                  {h("admin")}
+            userId ? (
+              <>
+                <Link href="/matches" className="text-sm text-ivory-muted hover:text-gold">
+                  {h("myCourses")}
                 </Link>
-              )}
-            </>
+                {viewer?.isAdmin && (
+                  <Link href="/admin" className="text-sm text-gold hover:text-gold-bright">
+                    {h("admin")}
+                  </Link>
+                )}
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="text-sm text-ivory-muted hover:text-gold">
+                  {h("login")}
+                </Link>
+                <Link href="/register" className="text-sm text-gold hover:text-gold-bright">
+                  {h("register")}
+                </Link>
+              </>
+            )
           }
         />
       </div>
@@ -109,7 +128,7 @@ export default async function DiscoverPage({
           activeCity={filters.city ?? null}
         />
       </div>
-      <DiscoverDeck initialCourses={items} />
+      <DiscoverDeck initialCourses={items} isLoggedIn={Boolean(userId)} />
       <div className="max-w-md mx-auto">
         <AppFooter />
       </div>

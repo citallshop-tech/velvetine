@@ -7,6 +7,11 @@ import { Link } from "@/i18n/navigation";
 // OMSKRIVEN 2026-12-03 - visar kurser i ett rutnät istället för ett
 // swipe-flöde. Behåller filnamnet/komponentnamnet DiscoverDeck för att
 // slippa ändra importen i discover/page.tsx, men innehållet är helt nytt.
+//
+// RÄTTAD 2026-12-03 (tredje passet, se discover/page.tsx) - katalogen är
+// nu publik. isLoggedIn styr vad "gå med"-knappen gör: en inloggad
+// deltagare skickar en riktig förfrågan direkt, en anonym besökare
+// skickas till /register istället för att träffa ett 401 från API:t.
 
 export interface CourseCatalogItem {
   id: string;
@@ -22,7 +27,13 @@ export interface CourseCatalogItem {
   instructorName: string;
 }
 
-export function DiscoverDeck({ initialCourses }: { initialCourses: CourseCatalogItem[] }) {
+export function DiscoverDeck({
+  initialCourses,
+  isLoggedIn,
+}: {
+  initialCourses: CourseCatalogItem[];
+  isLoggedIn: boolean;
+}) {
   const t = useTranslations("Discover");
   const [joiningId, setJoiningId] = useState<string | null>(null);
   const [joinedIds, setJoinedIds] = useState<Set<string>>(new Set());
@@ -89,7 +100,14 @@ export function DiscoverDeck({ initialCourses }: { initialCourses: CourseCatalog
                 <Link href={`/matches/${course.id}`} className="text-sm text-gold hover:text-gold-bright">
                   {t("viewCourse")} →
                 </Link>
-                {!joined ? (
+                {!isLoggedIn ? (
+                  <Link
+                    href="/register"
+                    className="ml-auto text-sm border border-gold rounded-sm px-3 py-1 text-gold hover:bg-gold hover:text-ink"
+                  >
+                    {t("join")}
+                  </Link>
+                ) : !joined ? (
                   <button
                     type="button"
                     disabled={full || joiningId === course.id}

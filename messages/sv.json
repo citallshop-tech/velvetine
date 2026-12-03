@@ -40,7 +40,9 @@
     "visitors": "Profilbesökare",
     "store": "Butiken",
     "admin": "Admin",
-    "logout": "Logga ut"
+    "logout": "Logga ut",
+    "login": "Logga in",
+    "register": "Skapa konto"
   },
   "AccountActions": {
     "sectionIntro": "Vill du ta en paus, eller avsluta helt?",
@@ -94,7 +96,8 @@
     "step2Body": "Ingen kommer in i en kurs utan godkännande — och kursledaren kan när som helst ta bort någon.",
     "step3Title": "Lär och samarbeta tillsammans",
     "step3Body": "Gruppchatt, privata meddelanden och videosamtal ingår. Velvetine tar bara en månadsavgift av kursledaren.",
-    "copyright": "Velvetine"
+    "copyright": "Velvetine",
+    "browseCourses": "Bläddra bland kurser"
   },
   "Register": {
     "title": "Skapa konto",
@@ -222,7 +225,7 @@
     "termsLinkLabel": "Läs villkoren"
   },
   "Pricing": {
-    "title": "Priser för kursledare",
+    "title": "Priser och kursledarnivåer",
     "subtitle": "Vad varje nivå faktiskt ger dig som kursledare - inte bara ett pris.",
     "perMonth": "kr/mån",
     "requiresApplication": "Kräver godkänd ansökan (godkänns direkt om kontot är i god ordning)",
@@ -261,7 +264,7 @@
   },
   "Profile": {
     "title": "Redigera profil",
-    "subtitle": "Det här är vad andra ser om dig i bläddra-flödet.",
+    "subtitle": "Det här syns för andra i dina kurser.",
     "bioLabel": "Om dig",
     "bioPlaceholder": "Skriv några rader om dig själv...",
     "heightLabel": "Längd (cm)",
@@ -311,26 +314,16 @@
     "promptPlaceholder": "Ditt svar...",
     "interestsTitle": "Intressen",
     "interestsSubtitle": "Visas på din profil.",
-    "photosTitle": "Bilder",
-    "photosSubtitle": "Upp till 6 bilder. Den första blir din huvudbild.",
-    "primaryLabel": "Huvudbild",
-    "makePrimary": "Gör till huvudbild",
+    "photosTitle": "Profilbild",
+    "photosSubtitle": "En bild som visas bredvid ditt namn i gruppchatt och kurslistor.",
     "removePhoto": "Ta bort",
     "uploadingPhoto": "Laddar upp...",
-    "maxPhotos": "Max 6 bilder — ta bort en för att lägga till en ny.",
     "backToProfile": "Min profil",
     "previewTitle": "Så här ser din profil ut för andra",
     "exportTitle": "Ladda ner dina uppgifter",
     "exportBody": "Få allt du lagt in på Velvetine i en fil (JSON) - din rätt till dataportabilitet enligt GDPR.",
     "exportButton": "Ladda ner",
-    "verificationTitle": "Verifiera din identitet",
-    "verificationBody": "Ladda upp en aktuell selfie av dig själv - jämförs manuellt med dina profilbilder av vårt team. En verifierad profil får en bock bredvid namnet, så andra vet att du är den du säger.",
-    "verificationUpload": "Ladda upp selfie",
-    "verificationPending": "Skickad, väntar på granskning.",
-    "verificationVerified": "Verifierad ✓",
-    "verificationFailed": "Kunde inte verifieras - prova med en tydligare bild där ditt ansikte syns väl.",
-    "verificationUploading": "Laddar upp...",
-    "verifiedTitle": "Verifierad"
+    "changePhoto": "Byt bild"
   },
   "Showcase": {
     "title": "Din passion",
@@ -411,7 +404,8 @@
     "removeParticipant": "Kasta ut",
     "actionFailed": "Det gick inte att genomföra det.",
     "startVideoCall": "Starta videosamtal",
-    "closeVideoCall": "Avsluta videosamtal"
+    "closeVideoCall": "Avsluta videosamtal",
+    "createAccountToJoin": "Skapa konto för att gå med"
   },
   "CreateCourse": {
     "title": "Skapa en kurs",
