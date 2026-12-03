@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { COUNTRIES, REGION_ORDER, countryLabel, regionLabel, nameFor } from "@/lib/countries";
-import { PhotoManager, type PhotoData } from "@/components/PhotoManager";
+import { AvatarUpload } from "@/components/AvatarUpload";
+
+interface PhotoData {
+  id: string;
+  url: string;
+  isPrimary: boolean;
+}
 
 // FÖRENKLAD 2026-12-03 (se claude/velvetine-status.md) - alla dejting-
 // matchningsfält/profilfrågor/intressen/skrytprylar/ramar/bakgrunder är
@@ -17,9 +23,15 @@ import { PhotoManager, type PhotoData } from "@/components/PhotoManager";
 // inte längre bland PROFILER (bara bland KURSER), så det kortet gav
 // sidan ett dejting-utseende trots att allt annat var omskrivet.
 // Ersatt med en enkel, platt sammanfattning utan svep-UI.
+//
+// BORTTAGET 2026-12-03 (tredje passet, på Christoffers begäran efter att
+// ha sett sidan live): selfie-identitetsverifiering ("verified"-bocken)
+// och flerbilds-galleriet (PhotoManager, upp till 6 bilder med
+// "huvudbild"-val) är båda dejting-koncept utan motsvarighet på någon
+// kursplattform - borttagna helt. Profilen har nu bara EN bild
+// (AvatarUpload), inget verifieringsmärke.
 export function ProfileEditForm({
   displayName,
-  verified,
   initialBio,
   initialOccupation,
   initialLocationCity,
@@ -27,7 +39,6 @@ export function ProfileEditForm({
   initialPhotos,
 }: {
   displayName: string;
-  verified: boolean;
   initialBio: string;
   initialOccupation: string;
   initialLocationCity: string;
@@ -42,7 +53,9 @@ export function ProfileEditForm({
   const [locationCity, setLocationCity] = useState(initialLocationCity);
   const [locationCountry, setLocationCountry] = useState(initialLocationCountry ?? "");
   const [aboutStatus, setAboutStatus] = useState<"idle" | "saving" | "saved">("idle");
-  const [photos, setPhotos] = useState(initialPhotos);
+  const [avatar, setAvatar] = useState<{ id: string; url: string } | null>(
+    initialPhotos[0] ? { id: initialPhotos[0].id, url: initialPhotos[0].url } : null
+  );
 
   async function saveAbout() {
     setAboutStatus("saving");
@@ -65,10 +78,10 @@ export function ProfileEditForm({
       <section>
         <h2 className="text-ivory mb-3">{t("previewTitle")}</h2>
         <div className="border border-border rounded-sm bg-surface p-5 flex gap-4 items-start">
-          {photos[0] ? (
-            // eslint-disable-next-line @next/next/no-img-element -- external Blob URLs, not local assets
+          {avatar ? (
+            // eslint-disable-next-line @next/next/no-img-element -- external Blob URL, not a local asset
             <img
-              src={[...photos].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))[0].url}
+              src={avatar.url}
               alt={displayName}
               className="w-20 h-20 rounded-sm object-cover border border-border shrink-0"
             />
@@ -80,14 +93,7 @@ export function ProfileEditForm({
             </div>
           )}
           <div className="min-w-0">
-            <p className="text-ivory">
-              {displayName || "—"}
-              {verified && (
-                <span className="text-gold ml-1.5 text-sm" title={t("verifiedTitle")}>
-                  ✓
-                </span>
-              )}
-            </p>
+            <p className="text-ivory">{displayName || "—"}</p>
             {(occupation || locationCity || locationCountry) && (
               <p className="text-sm text-ivory-muted mt-0.5">
                 {[occupation, [locationCity, countryLabel(locationCountry, locale)].filter(Boolean).join(", ")]
@@ -103,7 +109,7 @@ export function ProfileEditForm({
       <section>
         <h2 className="text-ivory mb-1">{t("photosTitle")}</h2>
         <p className="text-sm text-ivory-muted mb-4">{t("photosSubtitle")}</p>
-        <PhotoManager photos={photos} onPhotosChange={setPhotos} />
+        <AvatarUpload avatar={avatar} onAvatarChange={setAvatar} />
       </section>
 
       <section>

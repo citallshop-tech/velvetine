@@ -22,17 +22,5 @@ export async function DELETE(
   await prisma.photo.delete({ where: { id } });
   await deleteImage(photo.url);
 
-  // If the deleted photo was primary, promote the next remaining one
-  // (if any) so there's always a primary photo when photos exist.
-  if (photo.isPrimary) {
-    const next = await prisma.photo.findFirst({
-      where: { userId },
-      orderBy: { order: "asc" },
-    });
-    if (next) {
-      await prisma.photo.update({ where: { id: next.id }, data: { isPrimary: true } });
-    }
-  }
-
   return NextResponse.json({ ok: true });
 }

@@ -7,7 +7,6 @@ const NAV = [
   { href: "/admin/stats", label: "Statistik" },
   { href: "/admin/users", label: "Medlemmar" },
   { href: "/admin/applications", label: "Ansökningar" },
-  { href: "/admin/verifications", label: "Verifieringar" },
   { href: "/admin/safety-flags", label: "Säkerhetsflaggor" },
   { href: "/admin/reports", label: "Rapporter" },
   { href: "/admin/broadcast", label: "Meddela alla" },

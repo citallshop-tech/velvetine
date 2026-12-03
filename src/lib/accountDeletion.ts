@@ -45,33 +45,28 @@ export async function hasOpenInvestigation(userId: string): Promise<boolean> {
 
 /**
  * The actual, permanent erasure of everything Villkoren/integritetspolicyn
- * promises gets deleted (bilder, verifieringsselfie) - both the database
- * rows AND the underlying Blob files. Never call this without checking
+ * promises gets deleted (profilbild(er)) - both the database rows AND the
+ * underlying Blob files. Never call this without checking
  * hasOpenInvestigation() first. Safe to call more than once (nothing
  * left the second time = no-op).
  *
- * OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - tog tidigare
- * även bort ShowcaseItem/UserInterest/ProfilePromptAnswer (dejting-
- * profilinnehåll). De modellerna finns inte längre i schemat - bara
- * foton och verifieringsselfie kvar att radera här.
+ * OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - tog tidigare även
+ * bort ShowcaseItem/UserInterest/ProfilePromptAnswer (dejting-profil-
+ * innehåll). De modellerna finns inte längre i schemat. Samma dag togs
+ * även selfie-identitetsverifiering (VerificationSelfie) bort helt (ingen
+ * kursplattform har en sådan funktion) - inget mer att radera där.
  */
 export async function eraseProfileContent(userId: string): Promise<void> {
-  const [photos, selfie] = await Promise.all([
-    prisma.photo.findMany({ where: { userId }, select: { id: true, url: true } }),
-    prisma.verificationSelfie.findUnique({ where: { userId }, select: { selfieUrl: true } }),
-  ]);
+  const photos = await prisma.photo.findMany({
+    where: { userId },
+    select: { id: true, url: true },
+  });
 
   // Blob files first (deleteImage() never throws, see src/lib/imageUpload.ts),
   // then the database rows.
-  await Promise.all([
-    ...photos.map((p) => deleteImage(p.url)),
-    selfie ? deleteImage(selfie.selfieUrl) : Promise.resolve(),
-  ]);
+  await Promise.all(photos.map((p) => deleteImage(p.url)));
 
-  await prisma.$transaction([
-    prisma.photo.deleteMany({ where: { userId } }),
-    prisma.verificationSelfie.deleteMany({ where: { userId } }),
-  ]);
+  await prisma.photo.deleteMany({ where: { userId } });
 }
 
 /**

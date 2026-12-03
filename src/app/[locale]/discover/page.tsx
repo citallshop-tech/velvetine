@@ -80,7 +80,6 @@ export default async function DiscoverPage({
     priceInfo: c.priceInfo,
     coverPhotoUrl: c.coverPhotoUrl,
     instructorName: c.instructor.displayName,
-    instructorVerified: c.instructor.verified,
   }));
 
   return (

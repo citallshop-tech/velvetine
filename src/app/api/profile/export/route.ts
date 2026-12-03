@@ -40,7 +40,6 @@ export async function GET() {
       createdAt: user.createdAt,
       accountStatus: user.accountStatus,
       emailVerified: user.emailVerified,
-      identityVerified: user.verified,
       warningCount: user.warningCount,
     },
     subscription: {

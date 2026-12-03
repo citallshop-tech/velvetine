@@ -5,11 +5,14 @@ import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { ProfileEditForm } from "@/components/ProfileEditForm";
-import { VerificationUpload } from "@/components/VerificationUpload";
 
 // FÖRENKLAD 2026-12-03 (se claude/velvetine-status.md) - profilfrågor/
 // intressen/skrytprylar/ramar/bakgrunder borttagna tillsammans med
 // deras modeller (Prompt, Interest, ShowcaseItem, StoreItem).
+//
+// FÖRENKLAD 2026-12-03 (andra passet, på Christoffers begäran) - selfie-
+// identitetsverifiering (VerificationSelfie/User.verified) borttagen
+// helt, se claude/velvetine-status.md.
 export default async function ProfileEditPage({
   params,
 }: {
@@ -32,8 +35,6 @@ export default async function ProfileEditPage({
     return;
   }
 
-  const existingSelfie = await prisma.verificationSelfie.findUnique({ where: { userId } });
-
   const t = await getTranslations("Profile");
 
   return (
@@ -44,15 +45,8 @@ export default async function ProfileEditPage({
         <h1 className="font-display text-2xl text-ivory mb-2">{t("title")}</h1>
         <p className="text-ivory-muted mb-8">{t("subtitle")}</p>
 
-        <section className="border border-border rounded-sm p-6 bg-surface mb-8">
-          <h2 className="text-ivory mb-1">{t("verificationTitle")}</h2>
-          <p className="text-sm text-ivory-muted mb-4">{t("verificationBody")}</p>
-          <VerificationUpload initialStatus={existingSelfie?.status ?? "NONE"} />
-        </section>
-
         <ProfileEditForm
           displayName={user.displayName}
-          verified={user.verified}
           initialBio={user.bio ?? ""}
           initialOccupation={user.occupation ?? ""}
           initialLocationCity={user.locationCity ?? ""}

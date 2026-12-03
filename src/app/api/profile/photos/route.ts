@@ -4,20 +4,14 @@ import { getSessionUserId } from "@/lib/auth";
 import { uploadImage, deleteImage, UploadError } from "@/lib/imageUpload";
 import { checkImageSafety } from "@/lib/imageModeration";
 
-const MAX_PHOTOS = 6;
-
+// FÖRENKLAD 2026-12-03 (se claude/velvetine-status.md): var tidigare upp
+// till 6 bilder med ett "huvudbild"-val - ett dejting-bildgalleri. En
+// kursplattform behöver bara EN profilbild, så en ny uppladdning
+// ersätter nu alltid en eventuell befintlig bild.
 export async function POST(request: NextRequest) {
   const userId = await getSessionUserId();
   if (!userId) {
     return NextResponse.json({ error: "Inte inloggad." }, { status: 401 });
-  }
-
-  const existingCount = await prisma.photo.count({ where: { userId } });
-  if (existingCount >= MAX_PHOTOS) {
-    return NextResponse.json(
-      { error: `Max ${MAX_PHOTOS} bilder - ta bort en för att lägga till en ny.` },
-      { status: 400 }
-    );
   }
 
   const formData = await request.formData();
@@ -48,14 +42,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const photo = await prisma.photo.create({
-    data: {
-      userId,
-      url,
-      order: existingCount,
-      isPrimary: existingCount === 0, // first photo becomes primary automatically
-    },
+  const old = await prisma.photo.findMany({ where: { userId }, select: { id: true, url: true } });
+
+  const photo = await prisma.$transaction(async (tx) => {
+    await tx.photo.deleteMany({ where: { userId } });
+    return tx.photo.create({
+      data: { userId, url, order: 0, isPrimary: true },
+    });
   });
+
+  await Promise.all(old.map((p) => deleteImage(p.url)));
 
   return NextResponse.json({ ok: true, photo });
 }

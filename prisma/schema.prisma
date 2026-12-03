@@ -31,7 +31,14 @@
 // Behållet oförändrat (gäller alla sajter med användaruppladdat
 // innehåll, inte bara dejting): inloggning, foton,
 // CSAM-granskning/SafetyFlag, NCMEC-relaterad infrastruktur,
-// blockera/rapportera, push-notiser, admin, verifiering (selfie).
+// blockera/rapportera, push-notiser, admin.
+//
+// BORTTAGET 2026-12-03 (på Christoffers begäran - "det ser fortfarande ut
+// som en dejt app"): selfie-identitetsverifiering (VerificationSelfie,
+// User.verified). Det var en anti-catfishing-funktion från dejting-eran
+// (jämför en selfie mot dina profilbilder) som ingen kursplattform har -
+// borttagen helt, inte ombyggd. Samtidigt: flera profilbilder (upp till 6,
+// med "huvudbild"-val) byts till EN profilbild, se Photo-modellen nedan.
 
 generator client {
   provider = "prisma-client-js"
@@ -60,7 +67,6 @@ model User {
   stripeSubscriptionId   String?   @unique
   subscriptionStatus     SubscriptionStatus @default(NONE)
 
-  verified               Boolean   @default(false) // identity/photo verification (selfie), not email
   emailVerified          Boolean   @default(false)
   accountStatus          AccountStatus @default(ACTIVE)
   suspendedUntil         DateTime?
@@ -74,7 +80,6 @@ model User {
 
   photos                 Photo[]
   tierApplications       TierApplication[]
-  verificationSelfie     VerificationSelfie?
   passwordResetTokens    PasswordResetToken[]
   emailVerificationTokens EmailVerificationToken[]
   pushSubscriptions       PushSubscription[]
@@ -160,6 +165,12 @@ enum ApplicationStatus {
 
 // ---------- Profile content ----------
 
+// FÖRENKLAD 2026-12-03: var tidigare upp till 6 bilder per användare med
+// ordning + ett "huvudbild"-val (ett dejting-bildgalleri). En
+// kursplattform behöver bara EN profilbild. Modellen tillåter
+// fortfarande flera rader per userId (ingen schemaändring/dataförlust
+// krävs), men applikationskoden skapar och visar numera högst en - vid
+// ny uppladdning raderas gamla rader för samma användare.
 model Photo {
   id        String   @id @default(cuid())
   userId    String
@@ -323,24 +334,7 @@ model CourseDirectMessage {
   @@index([courseId, recipientId, senderId])
 }
 
-// ---------- Safety / verification ----------
-
-model VerificationSelfie {
-  id          String             @id @default(cuid())
-  userId      String             @unique
-  user        User               @relation(fields: [userId], references: [id])
-  selfieUrl   String
-  matchScore  Float?
-  status      VerificationStatus @default(PENDING)
-  reviewedAt  DateTime?
-  createdAt   DateTime           @default(now())
-}
-
-enum VerificationStatus {
-  PENDING
-  VERIFIED
-  FAILED
-}
+// ---------- Safety ----------
 
 model PasswordResetToken {
   id        String    @id @default(cuid())

@@ -24,7 +24,7 @@ export async function GET(
 
   const enrollments = await prisma.enrollment.findMany({
     where: { courseId, status: { in: ["PENDING", "ACTIVE"] } },
-    include: { user: { select: { id: true, displayName: true, verified: true } } },
+    include: { user: { select: { id: true, displayName: true } } },
     orderBy: [{ status: "asc" }, { requestedAt: "asc" }],
   });
 

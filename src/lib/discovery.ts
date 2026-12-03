@@ -39,7 +39,7 @@ export async function getCourseCatalog(filters: CourseCatalogFilters = {}) {
   const courses = await prisma.course.findMany({
     where,
     include: {
-      instructor: { select: { id: true, displayName: true, tier: true, verified: true } },
+      instructor: { select: { id: true, displayName: true, tier: true } },
       _count: { select: { enrollments: { where: { status: "ACTIVE" } } } },
     },
     orderBy: [{ boostedUntil: "desc" }, { createdAt: "desc" }],

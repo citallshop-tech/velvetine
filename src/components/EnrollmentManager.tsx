@@ -7,7 +7,7 @@ interface EnrollmentRow {
   id: string;
   status: "PENDING" | "ACTIVE";
   requestedAt: string;
-  user: { id: string; displayName: string; verified: boolean };
+  user: { id: string; displayName: string };
 }
 
 // NY 2026-12-03 (på Christoffers begäran) - kursledarens kontrollpanel:
@@ -67,10 +67,7 @@ export function EnrollmentManager({ courseId }: { courseId: string }) {
           <div className="flex flex-col gap-2">
             {pending.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-2">
-                <span className="text-sm text-ivory truncate">
-                  {r.user.displayName}
-                  {r.user.verified && " ✓"}
-                </span>
+                <span className="text-sm text-ivory truncate">{r.user.displayName}</span>
                 <div className="flex gap-1.5 shrink-0">
                   <button
                     onClick={() => act(r.id, "approve")}
@@ -99,10 +96,7 @@ export function EnrollmentManager({ courseId }: { courseId: string }) {
           <div className="flex flex-col gap-2">
             {active.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-2">
-                <span className="text-sm text-ivory truncate">
-                  {r.user.displayName}
-                  {r.user.verified && " ✓"}
-                </span>
+                <span className="text-sm text-ivory truncate">{r.user.displayName}</span>
                 <button
                   onClick={() => act(r.id, "remove")}
                   disabled={busyId === r.id}

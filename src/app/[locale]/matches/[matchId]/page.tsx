@@ -31,7 +31,7 @@ export default async function CourseDetailPage({
 
   const course = await prisma.course.findUnique({
     where: { id: courseId },
-    include: { instructor: { select: { id: true, displayName: true, verified: true } } },
+    include: { instructor: { select: { id: true, displayName: true } } },
   });
 
   if (!course) {

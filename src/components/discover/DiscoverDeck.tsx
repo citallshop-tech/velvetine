@@ -20,7 +20,6 @@ export interface CourseCatalogItem {
   priceInfo: string | null;
   coverPhotoUrl: string | null;
   instructorName: string;
-  instructorVerified: boolean;
 }
 
 export function DiscoverDeck({ initialCourses }: { initialCourses: CourseCatalogItem[] }) {
@@ -79,7 +78,6 @@ export function DiscoverDeck({ initialCourses }: { initialCourses: CourseCatalog
                 {course.locationType === "ONLINE" ? t("online") : course.locationCity ?? t("physical")}
                 {" · "}
                 {course.instructorName}
-                {course.instructorVerified && <span className="text-gold ml-1" title={t("verified")}>✓</span>}
               </p>
               {course.priceInfo && <p className="text-xs text-ivory-muted">{course.priceInfo}</p>}
               <p className="text-xs text-ivory-muted">
