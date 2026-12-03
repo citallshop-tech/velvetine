@@ -91,6 +91,7 @@ model User {
   courseMessagesSent     CourseMessage[]
   directMessagesSent     CourseDirectMessage[] @relation("DirectMessageSender")
   directMessagesReceived CourseDirectMessage[] @relation("DirectMessageRecipient")
+  courseAttendances      CourseAttendance[]
 
   blocksMade             Block[]   @relation("BlockerUser")
   blocksReceived         Block[]   @relation("BlockedUser")
@@ -249,6 +250,7 @@ model Course {
   enrollments     Enrollment[]
   messages        CourseMessage[]
   directMessages  CourseDirectMessage[]
+  attendances     CourseAttendance[]
 
   @@index([instructorId])
   @@index([status])
@@ -332,6 +334,25 @@ model CourseDirectMessage {
   // privata konversationer i den här kursen" effektivt.
   @@index([courseId, senderId, recipientId])
   @@index([courseId, recipientId, senderId])
+}
+
+// TILLAGD 2026-12-03 (på Christoffers begäran): en sparad närvarologg för
+// gruppvideosamtalen - vem var med i vilket samtal och när, för att kunna
+// kolla i efterhand (inte bara se vem som är med live inne i Jitsi).
+// EN rad per gång en användare går med i samtalet (joinedAt) - leftAt
+// sätts när den användaren lämnar/stänger samtalet. Flera rader per
+// (courseId, userId) är normalt (en kurs har flera samtalstillfällen).
+model CourseAttendance {
+  id        String    @id @default(cuid())
+  courseId  String
+  course    Course    @relation(fields: [courseId], references: [id])
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  joinedAt  DateTime  @default(now())
+  leftAt    DateTime?
+
+  @@index([courseId])
+  @@index([userId])
 }
 
 // ---------- Safety ----------

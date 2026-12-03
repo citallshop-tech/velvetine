@@ -405,7 +405,12 @@
     "actionFailed": "Det gick inte att genomföra det.",
     "startVideoCall": "Starta videosamtal",
     "closeVideoCall": "Avsluta videosamtal",
-    "createAccountToJoin": "Skapa konto för att gå med"
+    "createAccountToJoin": "Skapa konto för att gå med",
+    "showAttendanceLog": "Visa närvarologg",
+    "hideAttendanceLog": "Dölj närvarologg",
+    "loadingAttendance": "Laddar...",
+    "noAttendanceYet": "Ingen har deltagit i ett videosamtal än.",
+    "attendanceOngoing": "pågår"
   },
   "CreateCourse": {
     "title": "Skapa en kurs",

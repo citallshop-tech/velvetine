@@ -405,7 +405,12 @@
     "actionFailed": "That couldn't be done.",
     "startVideoCall": "Start video call",
     "closeVideoCall": "End video call",
-    "createAccountToJoin": "Create an account to join"
+    "createAccountToJoin": "Create an account to join",
+    "showAttendanceLog": "Show attendance log",
+    "hideAttendanceLog": "Hide attendance log",
+    "loadingAttendance": "Loading...",
+    "noAttendanceYet": "No one has joined a video call yet.",
+    "attendanceOngoing": "ongoing"
   },
   "CreateCourse": {
     "title": "Create a course",

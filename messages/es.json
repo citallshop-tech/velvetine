@@ -405,7 +405,12 @@
     "actionFailed": "No se pudo completar la acción.",
     "startVideoCall": "Iniciar videollamada",
     "closeVideoCall": "Finalizar videollamada",
-    "createAccountToJoin": "Crea una cuenta para unirte"
+    "createAccountToJoin": "Crea una cuenta para unirte",
+    "showAttendanceLog": "Mostrar registro de asistencia",
+    "hideAttendanceLog": "Ocultar registro de asistencia",
+    "loadingAttendance": "Cargando...",
+    "noAttendanceYet": "Todavía nadie se ha unido a una videollamada.",
+    "attendanceOngoing": "en curso"
   },
   "CreateCourse": {
     "title": "Crear un curso",

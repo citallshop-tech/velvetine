@@ -405,7 +405,12 @@
     "actionFailed": "Das konnte nicht ausgeführt werden.",
     "startVideoCall": "Videoanruf starten",
     "closeVideoCall": "Videoanruf beenden",
-    "createAccountToJoin": "Konto erstellen, um beizutreten"
+    "createAccountToJoin": "Konto erstellen, um beizutreten",
+    "showAttendanceLog": "Anwesenheitsprotokoll anzeigen",
+    "hideAttendanceLog": "Anwesenheitsprotokoll ausblenden",
+    "loadingAttendance": "Lädt...",
+    "noAttendanceYet": "Noch niemand hat an einem Videoanruf teilgenommen.",
+    "attendanceOngoing": "läuft"
   },
   "CreateCourse": {
     "title": "Kurs erstellen",

@@ -5,6 +5,7 @@ import { ChatThread } from "@/components/ChatThread";
 import { DirectMessagePanel } from "@/components/DirectMessagePanel";
 import { EnrollmentManager } from "@/components/EnrollmentManager";
 import { CourseVideoCall } from "@/components/CourseVideoCall";
+import { CourseAttendanceHistory } from "@/components/CourseAttendanceHistory";
 
 interface Message {
   id: string;
@@ -39,10 +40,17 @@ export function CourseDetailClient({
 
   return (
     <>
-      <CourseVideoCall jitsiRoomSlug={jitsiRoomSlug} displayName={currentUserName} />
+      <CourseVideoCall
+        courseId={courseId}
+        jitsiRoomSlug={jitsiRoomSlug}
+        displayName={currentUserName}
+      />
 
       {isInstructor && (
-        <EnrollmentManager courseId={courseId} />
+        <>
+          <EnrollmentManager courseId={courseId} />
+          <CourseAttendanceHistory courseId={courseId} />
+        </>
       )}
 
       <ChatThread
