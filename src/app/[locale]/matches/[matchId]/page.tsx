@@ -2,128 +2,136 @@ import { getTranslations } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
 import { getSessionUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { pickLocalized } from "@/lib/localizedField";
-import { ReportBlockMenu } from "@/components/ReportBlockMenu";
-import { ChatThread } from "@/components/ChatThread";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
-import { deleteExpiredMessages } from "@/lib/messageRetention";
+import { CourseDetailClient } from "@/components/CourseDetailClient";
+import { JoinCourseButton } from "@/components/JoinCourseButton";
 
-// Reserverad ("Reserved") and up - grouped with the hard-filters perk on
-// the same tier.
-const MIN_TIER_LEVEL_FOR_READ_RECEIPTS = 3;
-
-export default async function MatchThreadPage({
+// OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - kursdetaljsida
+// istället för en-mot-en dejtingchatt. Rutten/mappnamnet "matches/[matchId]"
+// är kvar oförändrat (ingen möjlighet att döpa om/flytta filer på
+// användarens dator den här sessionen) - matchId-parametern innehåller nu
+// ett courseId-värde. Sidan har flera lägen beroende på vem som tittar:
+//   1. Kursledaren - kan hantera förfrågningar/deltagare, chatta, ringa.
+//   2. Aktiv deltagare (ACTIVE) - full tillgång till chatt/video.
+//   3. Väntande förfrågan (PENDING) - "väntar på godkännande".
+//   4. Nekad/utkastad (REJECTED/REMOVED) - kan inte gå med igen själv.
+//   5. Ingen förfrågan alls - kursinfo + "Begär att gå med".
+export default async function CourseDetailPage({
   params,
 }: {
   params: Promise<{ locale: string; matchId: string }>;
 }) {
-  const { locale, matchId } = await params;
+  const { locale, matchId: courseId } = await params;
   const userId = await getSessionUserId();
   if (!userId) {
     redirect({ href: "/login", locale });
     return;
   }
 
-  await deleteExpiredMessages(matchId);
-
-  const match = await prisma.match.findUnique({
-    where: { id: matchId },
-    include: {
-      userA: true,
-      userB: true,
-      // TILLAGD 2026-09-21 - digitala presenter (se claude/velvetine-status.md).
-      messages: {
-        orderBy: { createdAt: "asc" },
-        include: { giftStoreItem: { select: { giftEmoji: true } } },
-      },
-    },
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    include: { instructor: { select: { id: true, displayName: true, verified: true } } },
   });
 
-  if (!match || (match.userAId !== userId && match.userBId !== userId)) {
-    redirect({ href: "/matches", locale });
+  if (!course) {
+    redirect({ href: "/discover", locale });
     return;
   }
 
-  const isUserA = match.userAId === userId;
-  const otherLastReadAt = isUserA ? match.lastReadByB : match.lastReadByA;
+  const isInstructor = course.instructorId === userId;
+  const enrollment = isInstructor
+    ? null
+    : await prisma.enrollment.findUnique({
+        where: { courseId_userId: { courseId, userId } },
+      });
 
-  await prisma.match.update({
-    where: { id: matchId },
-    data: isUserA ? { lastReadByA: new Date() } : { lastReadByB: new Date() },
-  });
+  const hasAccess = isInstructor || enrollment?.status === "ACTIVE";
 
-  const me = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { tier: { select: { level: true } }, equippedChatThemeId: true, giftCredits: true },
-  });
-  const hasReadReceipts = (me?.tier?.level ?? 0) >= MIN_TIER_LEVEL_FOR_READ_RECEIPTS;
-
-  const chatThemeItem = me?.equippedChatThemeId
-    ? await prisma.storeItem.findUnique({ where: { id: me.equippedChatThemeId } })
-    : null;
-
-  // ÄNDRAD 2026-09-27 (se claude/velvetine-status.md): presenter ägs inte
-  // längre - visa ALLA aktiva presenter i väljaren (inte bara tidigare
-  // köpta), var och en med sin poängkostnad. ChatThread avgör själv (via
-  // giftCredits nedan) vilka som går att klicka på just nu.
-  const availableGiftItems = await prisma.storeItem.findMany({
-    where: { category: "DIGITAL_GIFT", active: true, giftEmoji: { not: null } },
-    orderBy: { order: "asc" },
-  });
-  const gifts = availableGiftItems.map((item) => ({
-    id: item.id,
-    emoji: item.giftEmoji!,
-    name: pickLocalized(locale, item.name, item.nameEn, item.nameDe, item.nameEs),
-    creditCost: item.creditCost ?? 0,
-  }));
-
-  const other = match.userAId === userId ? match.userB : match.userA;
   const h = await getTranslations("Header");
+  const c = await getTranslations("Course");
 
-  const serializedMessages = match.messages.map((m) => ({
-    id: m.id,
-    content: m.content,
-    imageUrl: m.imageUrl,
-    giftEmoji: m.giftStoreItem?.giftEmoji ?? null,
-    senderId: m.senderId,
-    createdAt: m.createdAt.toISOString(),
-  }));
+  const me = await prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } });
+
+  let initialMessages: {
+    id: string;
+    content: string | null;
+    imageUrl: string | null;
+    senderId: string;
+    senderName: string;
+    createdAt: string;
+  }[] = [];
+
+  if (hasAccess) {
+    const messages = await prisma.courseMessage.findMany({
+      where: { courseId },
+      orderBy: { createdAt: "asc" },
+      include: { sender: { select: { displayName: true } } },
+    });
+    initialMessages = messages.map((m) => ({
+      id: m.id,
+      content: m.content,
+      imageUrl: m.imageUrl,
+      senderId: m.senderId,
+      senderName: m.sender.displayName,
+      createdAt: m.createdAt.toISOString(),
+    }));
+    await prisma.enrollment.updateMany({
+      where: { courseId, userId },
+      data: { lastReadAt: new Date() },
+    });
+  }
 
   return (
     <div className="min-h-screen flex flex-col px-6 pt-10">
       <div className="max-w-md mx-auto w-full">
         <AppHeader
           backHref="/matches"
-          backLabel={h("matches")}
+          backLabel={h("myCourses")}
           rightNav={
-            <>
-              <Link
-                href={`/u/${other.id}`}
-                className="text-ivory hover:text-gold"
-              >
-                {other.displayName}
-              </Link>
-              <ReportBlockMenu targetUserId={other.id} />
-            </>
+            <span className="text-ivory text-sm truncate max-w-[50%]">{course.title}</span>
           }
         />
+        <div className="mb-4">
+          <p className="text-xs text-ivory-muted">
+            {c("byInstructor", { name: course.instructor.displayName })}
+          </p>
+          {course.priceInfo && <p className="text-sm text-gold mt-1">{course.priceInfo}</p>}
+          {course.scheduleInfo && <p className="text-sm text-ivory-muted mt-1">{course.scheduleInfo}</p>}
+        </div>
       </div>
-      <ChatThread
-        matchId={match.id}
-        currentUserId={userId}
-        initialMessages={serializedMessages}
-        isActive={match.status === "ACTIVE"}
-        hasReadReceipts={hasReadReceipts}
-        otherLastReadAt={otherLastReadAt?.toISOString() ?? null}
-        gifts={gifts}
-        giftCredits={me?.giftCredits ?? 0}
-        chatTheme={
-          chatThemeItem && chatThemeItem.chatBubbleColor && chatThemeItem.chatBackgroundColor
-            ? { bubbleColor: chatThemeItem.chatBubbleColor, backgroundColor: chatThemeItem.chatBackgroundColor }
-            : null
-        }
-      />
+
+      {hasAccess ? (
+        <CourseDetailClient
+          courseId={courseId}
+          currentUserId={userId}
+          currentUserName={me?.displayName ?? "Du"}
+          isInstructor={isInstructor}
+          jitsiRoomSlug={course.jitsiRoomSlug}
+          initialMessages={initialMessages}
+        />
+      ) : (
+        <div className="max-w-md mx-auto w-full px-1 pb-10">
+          {!enrollment && (
+            <div className="border border-border rounded-sm bg-surface p-4">
+              <p className="text-ivory-muted text-sm mb-3">{course.description}</p>
+              <p className="text-ivory-muted text-sm mb-4">{c("paymentNotice")}</p>
+              <JoinCourseButton courseId={courseId} />
+            </div>
+          )}
+          {enrollment?.status === "PENDING" && (
+            <div className="border border-gold/40 rounded-sm bg-surface-raised p-4 text-center">
+              <p className="text-ivory">{c("requestPending")}</p>
+            </div>
+          )}
+          {(enrollment?.status === "REJECTED" || enrollment?.status === "REMOVED") && (
+            <div className="border border-border rounded-sm bg-surface p-4 text-center">
+              <p className="text-ivory-muted text-sm">{c("requestDenied")}</p>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="max-w-md mx-auto w-full">
         <AppFooter />
       </div>

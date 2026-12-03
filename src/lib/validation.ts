@@ -1,17 +1,14 @@
 import { z } from "zod";
 
+// FÖRENKLAD 2026-12-03 (se claude/velvetine-status.md) - gender/
+// seekingGender/consentSpecialCategory hörde till dejting-matchningen
+// (GDPR-särskild-kategori-samtycke för att behandla kön/sexuell
+// läggning) och behövs inte för en kursplattform.
 export const registerSchema = z.object({
   email: z.string().trim().toLowerCase().email("Ange en giltig e-postadress"),
   password: z.string().min(8, "Lösenordet måste vara minst 8 tecken"),
   displayName: z.string().trim().min(2, "Namnet är för kort").max(50),
   birthDate: z.coerce.date({ error: "Ange ett giltigt födelsedatum" }),
-  gender: z.enum(["WOMAN", "MAN", "NONBINARY", "OTHER"]),
-  seekingGender: z
-    .array(z.enum(["WOMAN", "MAN", "NONBINARY", "OTHER"]))
-    .min(1, "Välj minst ett alternativ"),
-  consentSpecialCategory: z.literal(true, {
-    error: "Du måste godkänna det här för att kunna matchas med andra medlemmar",
-  }),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

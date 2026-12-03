@@ -4,6 +4,8 @@ import { getSessionUserId } from "@/lib/auth";
 import { uploadImage, deleteImage, UploadError } from "@/lib/imageUpload";
 import { checkImageSafety } from "@/lib/imageModeration";
 
+// OMSKRIVEN 2026-12-03 - samma gruppchatt-access-kontroll som
+// messages/route.ts (matchId-parametern innehåller nu ett courseId).
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ matchId: string }> }
@@ -13,13 +15,19 @@ export async function POST(
     return NextResponse.json({ error: "Inte inloggad." }, { status: 401 });
   }
 
-  const { matchId } = await params;
-  const match = await prisma.match.findUnique({ where: { id: matchId } });
-  if (!match || (match.userAId !== userId && match.userBId !== userId)) {
+  const { matchId: courseId } = await params;
+  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  if (!course) {
     return NextResponse.json({ error: "Hittades inte." }, { status: 404 });
   }
-  if (match.status !== "ACTIVE") {
-    return NextResponse.json({ error: "Konversationen är inte längre aktiv." }, { status: 400 });
+  const isInstructor = course.instructorId === userId;
+  if (!isInstructor) {
+    const enrollment = await prisma.enrollment.findUnique({
+      where: { courseId_userId: { courseId, userId } },
+    });
+    if (enrollment?.status !== "ACTIVE") {
+      return NextResponse.json({ error: "Du är inte med i den här kursen." }, { status: 403 });
+    }
   }
 
   const formData = await request.formData();
@@ -30,12 +38,12 @@ export async function POST(
 
   let url: string;
   try {
-    url = await uploadImage(file, `chat-photos/${matchId}`);
+    url = await uploadImage(file, `course-chat/${courseId}`);
   } catch (err) {
     if (err instanceof UploadError) {
       return NextResponse.json({ error: err.message }, { status: 400 });
     }
-    console.error("Bilduppladdning i chatt misslyckades:", err);
+    console.error("Bilduppladdning i kurschatt misslyckades:", err);
     return NextResponse.json({ error: "Uppladdningen misslyckades." }, { status: 500 });
   }
 

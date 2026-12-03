@@ -1,25 +1,32 @@
 @import "tailwindcss";
 
 /*
-  Velvetine design tokens.
-  Warm, low-lit, private-members-club feeling - deliberately not the
-  bright swipe-app look, and not the generic AI-dark-mode
-  (near-black + single acid accent) either. Base is a warm coffee-brown
-  near-black, not a blue-black or true #000.
+  TILLAGD 2026-12-03 - Velvetine byggs om från dejtingsajt till
+  kursplattform (se claude/velvetine-status.md). Den gamla dunkla
+  "private-members-club"-paletten (nästan-svart + guld + vinrött) var
+  medvetet romantisk/exklusiv - helt fel känsla för en plattform där
+  folk ska hitta och gå kurser. Ny palett: ljus, varm och "bekväm"
+  (Christoffers egen ord) - kräm-vit bakgrund, varmt mörkbrun text,
+  skogsgrön som primärfärg (knappar/CTA), varm terrakotta/bärnsten som
+  accent (nivå-märken m.m.). Samma variabelnamn (--color-ink,
+  --color-gold, --color-wine osv.) och samma Tailwind-klasser
+  (bg-ink, text-gold, bg-wine...) som förut återanvänds rakt av i alla
+  komponenter - bara VÄRDENA byts, så hela sajten får ny känsla utan
+  att varje enskild fil behöver ändras.
 */
 :root {
-  --color-ink: #15100d;          /* page background */
-  --color-surface: #241c17;      /* cards, panels */
-  --color-surface-raised: #2e241d; /* hover / raised elements */
-  --color-border: #4a3a2c;       /* hairline borders, dividers */
+  --color-ink: #faf6ef;          /* page background - varm kräm-vit */
+  --color-surface: #ffffff;      /* cards, panels */
+  --color-surface-raised: #f1ead9; /* hover / raised elements */
+  --color-border: #e3d8c2;       /* hairline borders, dividers */
 
-  --color-ivory: #f1e8d8;        /* primary text on dark */
-  --color-ivory-muted: #c9bba3;  /* secondary text on dark */
+  --color-ivory: #2b241c;        /* primary text - varm mörkbrun */
+  --color-ivory-muted: #726a5c;  /* secondary text */
 
-  --color-gold: #b8923f;         /* antique gold - tier badges, accents */
-  --color-gold-bright: #d9b667;  /* hover state for gold elements */
-  --color-wine: #5e2233;         /* deep wine - primary CTA, warmth */
-  --color-wine-bright: #7a2e42;  /* hover state for wine elements */
+  --color-gold: #c17f3f;         /* varm terrakotta/bärnsten - märken, accenter */
+  --color-gold-bright: #d99b5f;  /* hover state */
+  --color-wine: #3f6f5e;         /* skogsgrön - primär CTA */
+  --color-wine-bright: #4f8571;  /* hover state */
 
   --font-display: var(--font-fraunces);
   --font-body: var(--font-manrope);

@@ -131,7 +131,6 @@ export default async function Home({
         <span>© {new Date().getFullYear()} {t("copyright")}</span>
         <div className="flex gap-6">
           <Link href="/priser" className="hover:text-ivory">{c("pricingLink")}</Link>
-          <Link href="/butik-info" className="hover:text-ivory">{c("storeLink")}</Link>
           <Link href="/villkor" className="hover:text-ivory">{c("terms")}</Link>
           <Link href="/integritetspolicy" className="hover:text-ivory">{c("privacy")}</Link>
           <Link href="/cookies" className="hover:text-ivory">{c("cookies")}</Link>

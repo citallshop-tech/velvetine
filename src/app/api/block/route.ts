@@ -21,13 +21,12 @@ export async function POST(request: NextRequest) {
     update: {},
   });
 
-  // Blocking closes any open conversation between the two people too -
-  // a block that still leaves an active chat open defeats the point.
-  const [userAId, userBId] = [userId, targetUserId].sort();
-  await prisma.match.updateMany({
-    where: { userAId, userBId, status: "ACTIVE" },
-    data: { status: "UNMATCHED" },
-  });
+  // BORTTAGET 2026-12-03 (se claude/velvetine-status.md) - det här
+  // stängde tidigare en aktiv Match (dejting). Match-modellen finns
+  // inte längre. Blockering mellan medlemmar fortsätter att fungera
+  // (Block-modellen finns kvar), men påverkar inte en pågående
+  // kursanmälan - det hanteras istället av kursledaren via
+  // ta-bort-deltagare-flödet (se EnrollmentManager.tsx).
 
   return NextResponse.json({ ok: true });
 }

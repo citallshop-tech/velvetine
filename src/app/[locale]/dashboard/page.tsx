@@ -7,19 +7,18 @@ import { pickLocalized } from "@/lib/localizedField";
 import { LogoutButton, AccountClosureSection } from "@/components/AccountActions";
 import { AppFooter } from "@/components/AppFooter";
 import { AppHeader } from "@/components/AppHeader";
-import { IncognitoToggle } from "@/components/IncognitoToggle";
 import { NotificationToggle } from "@/components/NotificationToggle";
-import { BoostButton } from "@/components/BoostButton";
 import { UpdatePaymentButton } from "@/components/UpdatePaymentButton";
 import { ResendVerificationButton } from "@/components/ResendVerificationButton";
 import { NavBadge } from "@/components/NavBadge";
-import { getUnreadMatchesCount, getNewLikesCount } from "@/lib/unread";
+import { getUnreadCourseMessagesCount, getUnreadDirectMessagesCount } from "@/lib/unread";
 
-// Matches src/app/api/profile/incognito/route.ts - keep these in sync.
-const MIN_TIER_LEVEL_FOR_INCOGNITO = 2;
-const MIN_TIER_LEVEL_FOR_HARD_FILTERS = 3;
-const MIN_TIER_LEVEL_FOR_BOOST = 2;
-
+// OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - dashboard för
+// kursplattformen istället för dejting. Boost/Inkognito/Butik/Vem-gillar-
+// dig/Besökare är alla borttagna (hörde till dejting-"flex"-koncept som
+// inte längre finns i schemat - se IncognitoToggle.tsx/BoostButton.tsx,
+// som finns kvar som oanvänd, död kod eftersom filer inte kan raderas
+// den här sessionen).
 export default async function DashboardPage({
   params,
 }: {
@@ -54,9 +53,9 @@ export default async function DashboardPage({
   const e = await getTranslations("EmailVerification");
   const u = await getTranslations("Upgrade");
 
-  const [unreadMatches, newLikes] = await Promise.all([
-    getUnreadMatchesCount(userId),
-    getNewLikesCount(userId),
+  const [unreadCourses, unreadDirect] = await Promise.all([
+    getUnreadCourseMessagesCount(userId),
+    getUnreadDirectMessagesCount(userId),
   ]);
 
   return (
@@ -68,18 +67,8 @@ export default async function DashboardPage({
               {h("browse")}
             </Link>
             <Link href="/matches" className="text-sm text-ivory-muted hover:text-gold flex items-center">
-              {h("matches")}
-              <NavBadge count={unreadMatches} />
-            </Link>
-            <Link href="/likes" className="text-sm text-ivory-muted hover:text-gold flex items-center">
-              {h("likes")}
-              <NavBadge count={newLikes} />
-            </Link>
-            <Link href="/visitors" className="text-sm text-ivory-muted hover:text-gold">
-              {h("visitors")}
-            </Link>
-            <Link href="/store" className="text-sm text-ivory-muted hover:text-gold">
-              {h("store")}
+              {h("myCourses")}
+              <NavBadge count={unreadCourses + unreadDirect} />
             </Link>
             {user.isAdmin && (
               <Link href="/admin" className="text-sm text-gold hover:text-gold-bright">
@@ -124,44 +113,21 @@ export default async function DashboardPage({
           <Link href="/upgrade" className="text-sm text-gold hover:text-gold-bright">
             {t("upgradeLink")} →
           </Link>
-          <br />
-          <Link href="/store" className="text-sm text-gold hover:text-gold-bright">
-            {t("storeLink")} →
-          </Link>
         </section>
 
-        <section className="mb-10">
+        <section className="mb-10 flex flex-col gap-2">
           <Link href="/profile" className="text-gold hover:text-gold-bright">
             {t("editProfile")} →
           </Link>
+          <Link href="/matches" className="text-gold hover:text-gold-bright">
+            {h("myCourses")} →
+          </Link>
+          <Link href="/courses/create" className="text-gold hover:text-gold-bright">
+            {t("createCourseLink")} →
+          </Link>
         </section>
-
-        <IncognitoToggle
-          initialEnabled={user.incognitoMode}
-          hasAccess={(user.tier?.level ?? 0) >= MIN_TIER_LEVEL_FOR_INCOGNITO}
-        />
 
         <NotificationToggle />
-
-        <section className="border border-border rounded-sm p-6 bg-surface mb-10">
-          <h2 className="text-ivory mb-2">{t("boostTitle")}</h2>
-          <p className="text-sm text-ivory-muted mb-3">{t("boostBody")}</p>
-          <BoostButton
-            hasAccess={(user.tier?.level ?? 0) >= MIN_TIER_LEVEL_FOR_BOOST}
-            initialBoostedUntil={user.boostedUntil?.toISOString() ?? null}
-            giftCredits={user.giftCredits}
-          />
-        </section>
-
-        {(user.tier?.level ?? 0) >= MIN_TIER_LEVEL_FOR_HARD_FILTERS && (
-          <section className="border border-border rounded-sm p-6 bg-surface mb-10">
-            <h2 className="text-ivory mb-2">{t("hardFiltersTitle")}</h2>
-            <p className="text-sm text-ivory-muted mb-3">{t("hardFiltersBody")}</p>
-            <Link href="/profile" className="text-sm text-gold hover:text-gold-bright">
-              {t("hardFiltersLink")}
-            </Link>
-          </section>
-        )}
 
         <AccountClosureSection />
 

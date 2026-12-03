@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Velvetine",
     short_name: "Velvetine",
-    description: "Ett medlemskap, inte en app att swipa i.",
+    description: "Kurser och community, ledda av riktiga instruktörer.",
     start_url: "/",
     display: "standalone",
     background_color: "#15100d",

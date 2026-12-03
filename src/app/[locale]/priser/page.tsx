@@ -12,40 +12,46 @@ import { getSessionUserId } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 // Perks aren't stored in the database - they're implemented in code
-// logic across several files (discovery ranking, incognito route, etc).
-// This list is the human-readable summary of that logic, kept here in
-// one place so it can be updated deliberately alongside the code that
-// implements each perk, rather than drifting out of sync silently.
+// logic (course creation limits, catalog placement, etc). This list is
+// the human-readable summary of that logic, kept here in one place so
+// it can be updated deliberately alongside the code that implements
+// each perk, rather than drifting out of sync silently.
+//
+// Pivoterad 2026-12-03 (se claude/velvetine-status.md) från dejting-
+// nivåer (boost/inkognito/läskvitto osv) till kursledarplaner. De här
+// texterna är medvetet allmänt hållna kring maxActiveCourses (se
+// Tier-modellen i schema.prisma) snarare än hårdkodade siffror, så de
+// inte kan hamna i otakt med ett framtida seed-script.
 const PERKS_BY_LEVEL: Record<number, { sv: string[]; en: string[]; de: string[]; es: string[] }> = {
   1: {
-    sv: ["Se vem som gillat dig", "Prioriterad synlighet i bläddra-flödet"],
-    en: ["See who's liked you", "Priority visibility in the browse feed"],
-    de: ["Sehen, wer dich mag", "Bevorzugte Sichtbarkeit im Entdecken-Feed"],
-    es: ["Ver quién te ha dado like", "Visibilidad prioritaria en el feed de exploración"],
+    sv: ["Skapa och driv en kurs i taget", "Gruppchatt och videosamtal ingår", "Du sätter själv antal deltagare och pris"],
+    en: ["Create and run one course at a time", "Group chat and video calls included", "You set your own participant limit and price"],
+    de: ["Erstelle und leite einen Kurs gleichzeitig", "Gruppenchat und Videoanrufe inklusive", "Du legst selbst Teilnehmerzahl und Preis fest"],
+    es: ["Crea y gestiona un curso a la vez", "Chat grupal y videollamadas incluidos", "Tú decides el límite de participantes y el precio"],
   },
   2: {
-    sv: ["Allt i Ingång", "Inkognitoläge", "Boost - synas överst i 30 min, en gång/dygn"],
-    en: ["Everything in Entry", "Incognito mode", "Boost - top of everyone's feed for 30 min, once/day"],
-    de: ["Alles aus Einstieg", "Inkognito-Modus", "Boost - 30 Min. ganz oben im Feed aller, einmal pro Tag"],
-    es: ["Todo lo de Inicial", "Modo incógnito", "Impulso - arriba del feed de todos durante 30 min, una vez al día"],
+    sv: ["Allt i Ingång", "Flera aktiva kurser samtidigt", "Privata meddelanden inom gruppen"],
+    en: ["Everything in Entry", "Several active courses at once", "Private messages within the group"],
+    de: ["Alles aus Einstieg", "Mehrere aktive Kurse gleichzeitig", "Private Nachrichten innerhalb der Gruppe"],
+    es: ["Todo lo de Inicial", "Varios cursos activos a la vez", "Mensajes privados dentro del grupo"],
   },
   3: {
-    sv: ["Allt i Utvald", "Skarpa sökfilter (dina preferenser filtrerar, inte bara sorterar)", "Läskvitto i chatten"],
-    en: ["Everything in Select", "Strict search filters (your preferences filter, not just sort)", "Read receipts in chat"],
-    de: ["Alles aus Select", "Strenge Suchfilter (deine Präferenzen filtern, nicht nur sortieren)", "Lesebestätigungen im Chat"],
-    es: ["Todo lo de Selecto", "Filtros de búsqueda estrictos (tus preferencias filtran, no solo ordenan)", "Confirmación de lectura en el chat"],
+    sv: ["Allt i Utvald", "Ännu fler aktiva kurser samtidigt", "Prioriterad plats i kurskatalogen"],
+    en: ["Everything in Select", "Even more active courses at once", "Priority placement in the course catalog"],
+    de: ["Alles aus Select", "Noch mehr aktive Kurse gleichzeitig", "Bevorzugte Platzierung im Kurskatalog"],
+    es: ["Todo lo de Selecto", "Aún más cursos activos a la vez", "Ubicación prioritaria en el catálogo de cursos"],
   },
   4: {
-    sv: ["Allt i Reserverad", "Kräver godkänd ansökan", "Se alla som besökt din profil", "Meddela innan ömsesidig matchning"],
-    en: ["Everything in Reserved", "Requires an approved application", "See everyone who's visited your profile", "Message before a mutual match"],
-    de: ["Alles aus Reserved", "Erfordert eine genehmigte Bewerbung", "Alle sehen, die dein Profil besucht haben", "Nachricht schreiben vor gegenseitigem Match"],
-    es: ["Todo lo de Reservado", "Requiere una solicitud aprobada", "Ver a todos los que han visitado tu perfil", "Enviar mensaje antes de la coincidencia mutua"],
+    sv: ["Allt i Reserverad", "Kräver godkänd ansökan", "Obegränsat antal aktiva kurser", "Framhävd som kursledare i katalogen"],
+    en: ["Everything in Reserved", "Requires an approved application", "Unlimited active courses", "Featured as a course leader in the catalog"],
+    de: ["Alles aus Reserved", "Erfordert eine genehmigte Bewerbung", "Unbegrenzt viele aktive Kurse", "Als Kursleiter im Katalog hervorgehoben"],
+    es: ["Todo lo de Reservado", "Requiere una solicitud aprobada", "Cursos activos ilimitados", "Destacado como instructor en el catálogo"],
   },
   5: {
-    sv: ["Allt i Förstklassig", "Kräver godkänd ansökan", "Högsta prioriterade synlighet", "Mest exklusiva profilram och symbol"],
-    en: ["Everything in Premier", "Requires an approved application", "Highest priority visibility", "Most exclusive profile frame and symbol"],
-    de: ["Alles aus Premier", "Erfordert eine genehmigte Bewerbung", "Höchste priorisierte Sichtbarkeit", "Exklusivster Profilrahmen und exklusivstes Symbol"],
-    es: ["Todo lo de Premier", "Requiere una solicitud aprobada", "Máxima visibilidad prioritaria", "Marco de perfil y símbolo más exclusivos"],
+    sv: ["Allt i Förstklassig", "Kräver godkänd ansökan", "Högsta prioritet i kurskatalogen", "Prioriterad support"],
+    en: ["Everything in Premier", "Requires an approved application", "Highest priority in the course catalog", "Priority support"],
+    de: ["Alles aus Premier", "Erfordert eine genehmigte Bewerbung", "Höchste Priorität im Kurskatalog", "Bevorzugter Support"],
+    es: ["Todo lo de Premier", "Requiere una solicitud aprobada", "Máxima prioridad en el catálogo de cursos", "Soporte prioritario"],
   },
 };
 

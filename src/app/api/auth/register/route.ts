@@ -34,8 +34,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { email, password, displayName, birthDate, gender, seekingGender } =
-    parsed.data;
+  const { email, password, displayName, birthDate } = parsed.data;
   // Hard gate, enforced server-side regardless of what the client sent -
   // never trust a client-side date picker's min-date restriction alone.
   if (!isOldEnough(birthDate)) {
@@ -61,9 +60,6 @@ export async function POST(request: NextRequest) {
       passwordHash,
       displayName,
       birthDate,
-      gender,
-      seekingGender,
-      specialCategoryConsentAt: new Date(),
     },
   });
 

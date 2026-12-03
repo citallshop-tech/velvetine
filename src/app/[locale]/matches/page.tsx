@@ -4,9 +4,12 @@ import { getSessionUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AppFooter } from "@/components/AppFooter";
 import { AppHeader } from "@/components/AppHeader";
-import { isMatchUnread } from "@/lib/unread";
 
-export default async function MatchesPage({
+// OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - "Mina kurser"
+// istället för en-mot-en matchlista. Tre sektioner: kurser jag HÅLLER I
+// (med antal väntande förfrågningar som en badge), kurser jag ÄR MED I
+// (aktiv deltagare), och egna väntande förfrågningar.
+export default async function MyCoursesPage({
   params,
 }: {
   params: Promise<{ locale: string }>;
@@ -18,29 +21,24 @@ export default async function MatchesPage({
     return;
   }
 
-  const matches = await prisma.match.findMany({
-    where: {
-      status: "ACTIVE",
-      OR: [{ userAId: userId }, { userBId: userId }],
-    },
-    include: {
-      userA: true,
-      userB: true,
-      // TILLAGD 2026-09-21 - giftStoreItem behövs för att kunna visa en
-      // egen förhandsvisningstext ("🎁 Present") istället för att felaktigt
-      // falla tillbaka på "Säg hej!" när senaste meddelandet var en present
-      // (samma sak gällde redan bilder, se logiken nedan).
-      messages: {
-        orderBy: { createdAt: "desc" },
-        take: 1,
-        include: { giftStoreItem: true },
-      },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  const [taught, enrollments] = await Promise.all([
+    prisma.course.findMany({
+      where: { instructorId: userId },
+      include: { _count: { select: { enrollments: { where: { status: "PENDING" } } } } },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.enrollment.findMany({
+      where: { userId, status: { in: ["ACTIVE", "PENDING"] } },
+      include: { course: { include: { instructor: { select: { displayName: true } } } } },
+      orderBy: { requestedAt: "desc" },
+    }),
+  ]);
 
   const t = await getTranslations("Matches");
   const h = await getTranslations("Header");
+
+  const activeEnrollments = enrollments.filter((e) => e.status === "ACTIVE");
+  const pendingEnrollments = enrollments.filter((e) => e.status === "PENDING");
 
   return (
     <div className="min-h-screen px-6 py-10">
@@ -55,48 +53,69 @@ export default async function MatchesPage({
         />
       </div>
 
-      <div className="max-w-md mx-auto flex flex-col gap-3">
-        {matches.map((match) => {
-          const other = match.userAId === userId ? match.userB : match.userA;
-          const lastMessage = match.messages[0];
-          const unread = isMatchUnread(match, userId);
-          // TILLAGD 2026-09-21 - visa en egen text för bild/present istället
-          // för att falla tillbaka på "Säg hej!" som om chatten var tom.
-          const preview =
-            lastMessage?.content ??
-            (lastMessage?.giftStoreItemId
-              ? t("giftPreview")
-              : lastMessage?.imageUrl
-                ? t("photoPreview")
-                : t("sayHi"));
+      <div className="max-w-md mx-auto mb-6">
+        <Link
+          href="/courses/create"
+          className="block w-full text-center py-3 rounded-sm border border-gold text-gold hover:bg-gold/10 transition-colors text-sm"
+        >
+          {t("createCourse")}
+        </Link>
+      </div>
 
-          return (
-            <Link
-              key={match.id}
-              href={`/matches/${match.id}`}
-              className="border border-border rounded-sm bg-surface p-4 flex items-center gap-4 hover:border-gold transition-colors"
-            >
-              <div className="w-12 h-12 rounded-full bg-surface-raised flex items-center justify-center shrink-0">
-                <span className="font-display italic text-gold">
-                  {other.displayName.charAt(0).toUpperCase()}
-                </span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className={unread ? "text-ivory font-medium" : "text-ivory"}>
-                  {other.displayName}
-                </p>
-                <p className={`text-sm truncate ${unread ? "text-gold" : "text-ivory-muted"}`}>
-                  {preview}
-                </p>
-              </div>
-              {unread && <span className="w-2.5 h-2.5 rounded-full bg-gold shrink-0" />}
-            </Link>
-          );
-        })}
-
-        {matches.length === 0 && (
-          <p className="text-ivory-muted text-center py-12">{t("empty")}</p>
+      <div className="max-w-md mx-auto flex flex-col gap-8">
+        {taught.length > 0 && (
+          <section>
+            <p className="text-sm text-ivory-muted mb-2">{t("coursesITeach")}</p>
+            <div className="flex flex-col gap-3">
+              {taught.map((course) => (
+                <Link
+                  key={course.id}
+                  href={`/matches/${course.id}`}
+                  className="border border-border rounded-sm bg-surface p-4 flex items-center justify-between hover:border-gold transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-ivory truncate">{course.title}</p>
+                    <p className="text-xs text-ivory-muted">{t(`status.${course.status}`)}</p>
+                  </div>
+                  {course._count.enrollments > 0 && (
+                    <span className="shrink-0 text-xs px-2 py-0.5 rounded-full bg-gold text-ink font-medium">
+                      {course._count.enrollments}
+                    </span>
+                  )}
+                </Link>
+              ))}
+            </div>
+          </section>
         )}
+
+        <section>
+          <p className="text-sm text-ivory-muted mb-2">{t("coursesIAttend")}</p>
+          <div className="flex flex-col gap-3">
+            {activeEnrollments.map((e) => (
+              <Link
+                key={e.id}
+                href={`/matches/${e.course.id}`}
+                className="border border-border rounded-sm bg-surface p-4 hover:border-gold transition-colors"
+              >
+                <p className="text-ivory truncate">{e.course.title}</p>
+                <p className="text-xs text-ivory-muted">{e.course.instructor.displayName}</p>
+              </Link>
+            ))}
+            {pendingEnrollments.map((e) => (
+              <Link
+                key={e.id}
+                href={`/matches/${e.course.id}`}
+                className="border border-border rounded-sm bg-surface-raised p-4 opacity-70"
+              >
+                <p className="text-ivory truncate">{e.course.title}</p>
+                <p className="text-xs text-gold">{t("pendingApproval")}</p>
+              </Link>
+            ))}
+            {activeEnrollments.length === 0 && pendingEnrollments.length === 0 && (
+              <p className="text-ivory-muted text-center py-8">{t("empty")}</p>
+            )}
+          </div>
+        </section>
       </div>
       <div className="max-w-md mx-auto">
         <AppFooter />
