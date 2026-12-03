@@ -222,7 +222,7 @@
     "termsLinkLabel": "AGB lesen"
   },
   "Pricing": {
-    "title": "Preise und Kursleiter-Stufen",
+    "title": "Preise für Kursleiter",
     "subtitle": "Was jede Stufe dir als Kursleiter wirklich bietet - nicht nur ein Preis.",
     "perMonth": "SEK/Monat",
     "requiresApplication": "Erfordert eine genehmigte Bewerbung (wird sofort genehmigt, wenn das Konto in Ordnung ist)",
@@ -261,7 +261,7 @@
   },
   "Profile": {
     "title": "Profil bearbeiten",
-    "subtitle": "Das sehen andere von dir in deinen Kursen.",
+    "subtitle": "Das sehen andere von dir im Entdecken-Feed.",
     "bioLabel": "Über dich",
     "bioPlaceholder": "Schreibe ein paar Zeilen über dich...",
     "heightLabel": "Größe (cm)",
@@ -311,16 +311,26 @@
     "promptPlaceholder": "Deine Antwort...",
     "interestsTitle": "Interessen",
     "interestsSubtitle": "Wird auf deinem Profil angezeigt.",
-    "photosTitle": "Profilfoto",
-    "photosSubtitle": "Ein Foto, das neben deinem Namen im Gruppenchat und in Kurslisten angezeigt wird.",
+    "photosTitle": "Fotos",
+    "photosSubtitle": "Bis zu 6 Fotos. Das erste wird dein Hauptfoto.",
+    "primaryLabel": "Hauptfoto",
+    "makePrimary": "Als Hauptfoto festlegen",
     "removePhoto": "Entfernen",
     "uploadingPhoto": "Wird hochgeladen...",
+    "maxPhotos": "Max. 6 Fotos - entferne eins, um ein neues hinzuzufügen.",
     "backToProfile": "Mein Profil",
     "previewTitle": "So sieht dein Profil für andere aus",
     "exportTitle": "Deine Daten herunterladen",
     "exportBody": "Erhalte alles, was du bei Velvetine hinterlegt hast, in einer Datei (JSON) - dein Recht auf Datenübertragbarkeit nach der DSGVO.",
     "exportButton": "Herunterladen",
-    "changePhoto": "Foto ändern"
+    "verificationTitle": "Verifiziere deine Identität",
+    "verificationBody": "Lade ein aktuelles Selfie von dir hoch - unser Team vergleicht es manuell mit deinen Profilfotos. Ein verifiziertes Profil erhält ein Häkchen neben dem Namen, damit andere wissen, dass du bist, wer du sagst.",
+    "verificationUpload": "Selfie hochladen",
+    "verificationPending": "Gesendet, wartet auf Prüfung.",
+    "verificationVerified": "Verifiziert ✓",
+    "verificationFailed": "Konnte nicht verifiziert werden - versuche es mit einem klareren Foto, auf dem dein Gesicht gut zu sehen ist.",
+    "verificationUploading": "Wird hochgeladen...",
+    "verifiedTitle": "Verifiziert"
   },
   "Showcase": {
     "title": "Deine Leidenschaften",
