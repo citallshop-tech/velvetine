@@ -61,6 +61,13 @@ export async function POST(request: NextRequest) {
     metadata: { userId: user.id, giftCreditPackId: pack.id },
     automatic_tax: { enabled: true },
     billing_address_collection: "required",
+    // Automatic tax needs an address ON THE CUSTOMER OBJECT at calculation
+    // time, not just inside this one Checkout Session - without this,
+    // Stripe rejects the session with "customer_tax_location_invalid"
+    // even though billing_address_collection asks for an address. "auto"
+    // saves whatever the customer enters in Checkout back onto their
+    // Stripe Customer record.
+    customer_update: { address: "auto" },
   });
 
   return NextResponse.json({ url: session.url });
