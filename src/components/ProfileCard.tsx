@@ -151,12 +151,22 @@ export function ProfileCard({ data }: { data: ProfileCardData }) {
             : { backgroundColor: "var(--color-surface)" }
         }
       >
-      <div
-        className={`relative w-full aspect-square bg-surface-raised flex items-center justify-center ${
-          equippedFrame?.frameStyle === "shimmer" ? "animate-frame-shimmer" : ""
-        }`}
-        style={frameShadow ? { boxShadow: frameShadow } : undefined}
-      >
+      <div className="relative w-full aspect-square bg-surface-raised flex items-center justify-center">
+        {/* TILLAGD 2026-12-03 - ramen (frameShadow) måste ritas i ett eget,
+            absolut positionerat lager OVANPÅ fotot. Tidigare satt box-shadow
+            direkt på den här wrapper-diven, men <img> (w-full h-full) målas
+            ovanpå den och dolde ramen helt - köpta ramar syntes aldrig,
+            varken för ägaren själv eller för andra i bläddra-flödet. */}
+        {frameShadow && (
+          <div
+            aria-hidden
+            className={`absolute inset-0 z-20 pointer-events-none ${
+              equippedFrame?.frameStyle === "shimmer" ? "animate-frame-shimmer" : ""
+            }`}
+            style={{ boxShadow: frameShadow }}
+          />
+        )}
+
         {tierLevel && TIER_SYMBOLS[tierLevel] && (
           <div
             className="absolute top-2 right-2 z-10 w-9 h-9 rounded-full bg-ink/70 flex items-center justify-center text-lg"
