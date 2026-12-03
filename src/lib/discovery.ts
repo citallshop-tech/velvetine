@@ -5,6 +5,16 @@ import { prisma } from "@/lib/prisma";
 // personer mot varandra (höjd/kroppsform/hårfärg/land); den nya hämtar
 // PUBLICERADE kurser, filtrerade på kategori/plats/sökord, sorterade på
 // boost (om satt) och sedan senast skapad.
+//
+// RÄTTAD 2026-12-03 (andra passet, på Christoffers begäran: "vi ska
+// inte lova saker vi inte kan göra") - /priser lovar att den översta
+// kursledarplanen ("Obegränsad") ger "prioriterad plats i
+// kurskatalogen", men sorteringen tog tidigare bara hänsyn till
+// boostedUntil (en funktion som aldrig byggts klart med ett användar-
+// gränssnitt) - ingen kurs fick faktiskt högre plats av sin kursledares
+// plan. Tier.level är nu ett riktigt sorteringssteg (prisma stödjer
+// orderBy genom en kedja av 1-till-1-relationer), så en kursledare på
+// en högre plan (= högre level) hamnar faktiskt högre i katalogen.
 
 export interface CourseCatalogFilters {
   category?: string;
@@ -42,7 +52,11 @@ export async function getCourseCatalog(filters: CourseCatalogFilters = {}) {
       instructor: { select: { id: true, displayName: true, tier: true } },
       _count: { select: { enrollments: { where: { status: "ACTIVE" } } } },
     },
-    orderBy: [{ boostedUntil: "desc" }, { createdAt: "desc" }],
+    orderBy: [
+      { boostedUntil: "desc" },
+      { instructor: { tier: { level: "desc" } } },
+      { createdAt: "desc" },
+    ],
     take: CATALOG_PAGE_SIZE,
   });
 
