@@ -329,7 +329,8 @@
     "verificationPending": "Sent, awaiting review.",
     "verificationVerified": "Verified ✓",
     "verificationFailed": "Couldn't be verified - try a clearer photo where your face is clearly visible.",
-    "verificationUploading": "Uploading..."
+    "verificationUploading": "Uploading...",
+    "verifiedTitle": "Verified"
   },
   "Showcase": {
     "title": "Your passions",

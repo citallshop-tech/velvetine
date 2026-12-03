@@ -329,7 +329,8 @@
     "verificationPending": "Gesendet, wartet auf Prüfung.",
     "verificationVerified": "Verifiziert ✓",
     "verificationFailed": "Konnte nicht verifiziert werden - versuche es mit einem klareren Foto, auf dem dein Gesicht gut zu sehen ist.",
-    "verificationUploading": "Wird hochgeladen..."
+    "verificationUploading": "Wird hochgeladen...",
+    "verifiedTitle": "Verifiziert"
   },
   "Showcase": {
     "title": "Deine Leidenschaften",

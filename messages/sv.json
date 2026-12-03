@@ -329,7 +329,8 @@
     "verificationPending": "Skickad, väntar på granskning.",
     "verificationVerified": "Verifierad ✓",
     "verificationFailed": "Kunde inte verifieras - prova med en tydligare bild där ditt ansikte syns väl.",
-    "verificationUploading": "Laddar upp..."
+    "verificationUploading": "Laddar upp...",
+    "verifiedTitle": "Verifierad"
   },
   "Showcase": {
     "title": "Din passion",

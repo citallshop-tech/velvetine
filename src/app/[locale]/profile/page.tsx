@@ -2,8 +2,6 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { getSessionUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { pickLocalized } from "@/lib/localizedField";
-import { calculateAge } from "@/lib/age";
 import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { ProfileEditForm } from "@/components/ProfileEditForm";
@@ -25,10 +23,7 @@ export default async function ProfileEditPage({
   }
 
   const [user, photos] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: userId },
-      include: { tier: true },
-    }),
+    prisma.user.findUnique({ where: { id: userId } }),
     prisma.photo.findMany({ where: { userId }, orderBy: { order: "asc" } }),
   ]);
 
@@ -57,9 +52,6 @@ export default async function ProfileEditPage({
 
         <ProfileEditForm
           displayName={user.displayName}
-          age={user.birthDate ? calculateAge(user.birthDate) : 0}
-          tierName={user.tier ? pickLocalized(locale, user.tier.name, user.tier.nameEn, user.tier.nameDe, user.tier.nameEs) : null}
-          tierLevel={user.tier?.level ?? null}
           verified={user.verified}
           initialBio={user.bio ?? ""}
           initialOccupation={user.occupation ?? ""}

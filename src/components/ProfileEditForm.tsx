@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ProfileCard } from "@/components/ProfileCard";
 import { COUNTRIES, REGION_ORDER, countryLabel, regionLabel, nameFor } from "@/lib/countries";
 import { PhotoManager, type PhotoData } from "@/components/PhotoManager";
 
@@ -10,11 +9,16 @@ import { PhotoManager, type PhotoData } from "@/components/PhotoManager";
 // matchningsfält/profilfrågor/intressen/skrytprylar/ramar/bakgrunder är
 // borttagna. Kvar: bild(er), bio, yrke (occupation - syns på
 // kurssidan, t.ex. "Personlig tränare"), stad/land, samt GDPR-export.
+//
+// BORTTAGET 2026-12-03 (andra passet, se claude/velvetine-status.md) -
+// förhandsvisningen använde tidigare <ProfileCard>, ett svep-kort byggt
+// för dejting-bläddringsflödet (namn+ålder, bläddringspilar över fotot,
+// en diamant/hjärta-liknande nivåbadge i hörnet). Deltagare bläddrar
+// inte längre bland PROFILER (bara bland KURSER), så det kortet gav
+// sidan ett dejting-utseende trots att allt annat var omskrivet.
+// Ersatt med en enkel, platt sammanfattning utan svep-UI.
 export function ProfileEditForm({
   displayName,
-  age,
-  tierName,
-  tierLevel,
   verified,
   initialBio,
   initialOccupation,
@@ -23,9 +27,6 @@ export function ProfileEditForm({
   initialPhotos,
 }: {
   displayName: string;
-  age: number;
-  tierName: string | null;
-  tierLevel: number | null;
   verified: boolean;
   initialBio: string;
   initialOccupation: string;
@@ -63,23 +64,40 @@ export function ProfileEditForm({
     <div className="flex flex-col gap-10">
       <section>
         <h2 className="text-ivory mb-3">{t("previewTitle")}</h2>
-        <ProfileCard
-          data={{
-            displayName,
-            age,
-            tierName,
-            tierLevel,
-            verified,
-            bio: bio || null,
-            heightCm: null,
-            occupation: occupation || null,
-            locationCity: locationCity || null,
-            locationCountry: countryLabel(locationCountry, locale),
-            relationshipIntent: null,
-            promptAnswers: [],
-            photoUrls: [...photos].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary)).map((p) => p.url),
-          }}
-        />
+        <div className="border border-border rounded-sm bg-surface p-5 flex gap-4 items-start">
+          {photos[0] ? (
+            // eslint-disable-next-line @next/next/no-img-element -- external Blob URLs, not local assets
+            <img
+              src={[...photos].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))[0].url}
+              alt={displayName}
+              className="w-20 h-20 rounded-sm object-cover border border-border shrink-0"
+            />
+          ) : (
+            <div className="w-20 h-20 rounded-sm bg-surface-raised border border-border shrink-0 flex items-center justify-center">
+              <span className="font-display italic text-3xl text-gold">
+                {displayName ? displayName.charAt(0).toUpperCase() : "?"}
+              </span>
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="text-ivory">
+              {displayName || "—"}
+              {verified && (
+                <span className="text-gold ml-1.5 text-sm" title={t("verifiedTitle")}>
+                  ✓
+                </span>
+              )}
+            </p>
+            {(occupation || locationCity || locationCountry) && (
+              <p className="text-sm text-ivory-muted mt-0.5">
+                {[occupation, [locationCity, countryLabel(locationCountry, locale)].filter(Boolean).join(", ")]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            )}
+            {bio && <p className="text-sm text-ivory-muted mt-2">{bio}</p>}
+          </div>
+        </div>
       </section>
 
       <section>

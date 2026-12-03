@@ -329,7 +329,8 @@
     "verificationPending": "Enviado, en espera de revisión.",
     "verificationVerified": "Verificado ✓",
     "verificationFailed": "No se pudo verificar - prueba con una foto más clara donde se vea bien tu cara.",
-    "verificationUploading": "Subiendo..."
+    "verificationUploading": "Subiendo...",
+    "verifiedTitle": "Verificado"
   },
   "Showcase": {
     "title": "Tus pasiones",
