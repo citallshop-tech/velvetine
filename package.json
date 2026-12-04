@@ -12,6 +12,7 @@
     "db:seed": "prisma db seed",
     "admin:promote": "tsx prisma/make-admin.ts",
     "test:create-course": "tsx prisma/create-test-course.ts",
+    "account:reset-password": "tsx prisma/reset-password.ts",
     "tiers:migrate-lower-pricing": "tsx prisma/migrate-tiers-lower-pricing.ts",
     "stripe:setup": "tsx prisma/setup-stripe-products.ts",
     "stripe:setup-store": "tsx prisma/setup-stripe-store-items.ts",
