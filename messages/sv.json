@@ -372,7 +372,19 @@
     "filterPhysical": "Fysiskt",
     "filterCityPlaceholder": "Stad eller kommun...",
     "filterCitySearch": "Sök",
-    "filterReset": "Rensa"
+    "filterReset": "Rensa",
+    "language": "Språk: {language}",
+    "online": "Online",
+    "physical": "Fysiskt",
+    "viewCourse": "Visa kurs",
+    "join": "Gå med",
+    "joining": "Skickar...",
+    "joined": "Förfrågan skickad",
+    "full": "Fullbokad",
+    "spotsLeft": "{count} platser kvar",
+    "spotsUnlimited": "Obegränsat antal platser",
+    "empty": "Inga kurser matchar just nu.",
+    "joinError": "Något gick fel, försök igen."
   },
   "Matches": {
     "sayHi": "Säg hej!",
@@ -410,7 +422,8 @@
     "hideAttendanceLog": "Dölj närvarologg",
     "loadingAttendance": "Laddar...",
     "noAttendanceYet": "Ingen har deltagit i ett videosamtal än.",
-    "attendanceOngoing": "pågår"
+    "attendanceOngoing": "pågår",
+    "language": "Språk: {language}"
   },
   "CreateCourse": {
     "title": "Skapa en kurs",
@@ -436,7 +449,11 @@
     "publish": "Publicera",
     "createFailed": "Kursen kunde inte skapas.",
     "needsTierTitle": "Du behöver en kursledarplan för att skapa en kurs.",
-    "needsTierLink": "Se planer och priser"
+    "needsTierLink": "Se planer och priser",
+    "languageLabel": "Språk kursen hålls på",
+    "languageOther": "Annat språk",
+    "languageOtherPlaceholder": "Skriv språket",
+    "languageHint": "Viktigt så en deltagare vet vilket språk kursen hålls på innan de går med."
   },
   "Likes": {
     "title": "Vem gillar dig",

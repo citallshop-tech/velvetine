@@ -372,7 +372,19 @@
     "filterPhysical": "In person",
     "filterCityPlaceholder": "City or municipality...",
     "filterCitySearch": "Search",
-    "filterReset": "Reset"
+    "filterReset": "Reset",
+    "language": "Language: {language}",
+    "online": "Online",
+    "physical": "In person",
+    "viewCourse": "View course",
+    "join": "Join",
+    "joining": "Sending...",
+    "joined": "Request sent",
+    "full": "Full",
+    "spotsLeft": "{count} spots left",
+    "spotsUnlimited": "Unlimited spots",
+    "empty": "No courses match right now.",
+    "joinError": "Something went wrong, try again."
   },
   "Matches": {
     "sayHi": "Say hi!",
@@ -410,7 +422,8 @@
     "hideAttendanceLog": "Hide attendance log",
     "loadingAttendance": "Loading...",
     "noAttendanceYet": "No one has joined a video call yet.",
-    "attendanceOngoing": "ongoing"
+    "attendanceOngoing": "ongoing",
+    "language": "Language: {language}"
   },
   "CreateCourse": {
     "title": "Create a course",
@@ -436,7 +449,11 @@
     "publish": "Publish",
     "createFailed": "The course couldn't be created.",
     "needsTierTitle": "You need an instructor plan to create a course.",
-    "needsTierLink": "See plans and pricing"
+    "needsTierLink": "See plans and pricing",
+    "languageLabel": "Language the course is held in",
+    "languageOther": "Other language",
+    "languageOtherPlaceholder": "Type the language",
+    "languageHint": "Important so a participant knows the course language before joining."
   },
   "Likes": {
     "title": "Who likes you",

@@ -81,6 +81,7 @@ export default async function DiscoverPage({
     title: c.title,
     description: c.description,
     category: c.category,
+    language: c.language,
     locationType: c.locationType,
     locationCity: c.locationCity,
     maxParticipants: c.maxParticipants,

@@ -14,6 +14,8 @@ export function CreateCourseForm() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
+  const [language, setLanguage] = useState("Svenska");
+  const [languageOther, setLanguageOther] = useState("");
   const [locationType, setLocationType] = useState<"ONLINE" | "PHYSICAL">("ONLINE");
   const [locationCity, setLocationCity] = useState("");
   const [maxParticipants, setMaxParticipants] = useState("");
@@ -33,6 +35,7 @@ export function CreateCourseForm() {
         title,
         description,
         category,
+        language: language === "Annat" ? languageOther : language,
         locationType,
         locationCity: locationCity || undefined,
         maxParticipants: maxParticipants ? Number(maxParticipants) : undefined,
@@ -78,6 +81,29 @@ export function CreateCourseForm() {
           placeholder={t("categoryPlaceholder")}
           className={inputClass}
         />
+      </div>
+      <div>
+        <label className="block text-sm text-ivory-muted mb-1">{t("languageLabel")}</label>
+        <select
+          value={language}
+          onChange={(e) => setLanguage(e.target.value)}
+          className={inputClass}
+        >
+          <option value="Svenska">Svenska</option>
+          <option value="English">English</option>
+          <option value="Deutsch">Deutsch</option>
+          <option value="Español">Español</option>
+          <option value="Annat">{t("languageOther")}</option>
+        </select>
+        {language === "Annat" && (
+          <input
+            value={languageOther}
+            onChange={(e) => setLanguageOther(e.target.value)}
+            placeholder={t("languageOtherPlaceholder")}
+            className={`${inputClass} mt-2`}
+          />
+        )}
+        <p className="text-xs text-ivory-muted mt-1">{t("languageHint")}</p>
       </div>
       <div>
         <label className="block text-sm text-ivory-muted mb-1">{t("locationTypeLabel")}</label>

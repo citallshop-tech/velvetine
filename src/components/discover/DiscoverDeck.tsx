@@ -18,6 +18,7 @@ export interface CourseCatalogItem {
   title: string;
   description: string;
   category: string;
+  language: string;
   locationType: "ONLINE" | "PHYSICAL";
   locationCity: string | null;
   maxParticipants: number | null;
@@ -90,6 +91,7 @@ export function DiscoverDeck({
                 {" · "}
                 {course.instructorName}
               </p>
+              <p className="text-xs text-gold">🌐 {t("language", { language: course.language })}</p>
               {course.priceInfo && <p className="text-xs text-ivory-muted">{course.priceInfo}</p>}
               <p className="text-xs text-ivory-muted">
                 {course.maxParticipants

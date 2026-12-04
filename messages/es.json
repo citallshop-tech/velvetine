@@ -372,7 +372,19 @@
     "filterPhysical": "Presencial",
     "filterCityPlaceholder": "Ciudad o municipio...",
     "filterCitySearch": "Buscar",
-    "filterReset": "Restablecer"
+    "filterReset": "Restablecer",
+    "language": "Idioma: {language}",
+    "online": "En línea",
+    "physical": "Presencial",
+    "viewCourse": "Ver curso",
+    "join": "Unirse",
+    "joining": "Enviando...",
+    "joined": "Solicitud enviada",
+    "full": "Completo",
+    "spotsLeft": "{count} plazas disponibles",
+    "spotsUnlimited": "Plazas ilimitadas",
+    "empty": "Ningún curso coincide ahora mismo.",
+    "joinError": "Algo salió mal, inténtalo de nuevo."
   },
   "Matches": {
     "sayHi": "¡Saluda!",
@@ -410,7 +422,8 @@
     "hideAttendanceLog": "Ocultar registro de asistencia",
     "loadingAttendance": "Cargando...",
     "noAttendanceYet": "Todavía nadie se ha unido a una videollamada.",
-    "attendanceOngoing": "en curso"
+    "attendanceOngoing": "en curso",
+    "language": "Idioma: {language}"
   },
   "CreateCourse": {
     "title": "Crear un curso",
@@ -436,7 +449,11 @@
     "publish": "Publicar",
     "createFailed": "No se pudo crear el curso.",
     "needsTierTitle": "Necesitas un plan de instructor para crear un curso.",
-    "needsTierLink": "Ver planes y precios"
+    "needsTierLink": "Ver planes y precios",
+    "languageLabel": "Idioma del curso",
+    "languageOther": "Otro idioma",
+    "languageOtherPlaceholder": "Escribe el idioma",
+    "languageHint": "Importante para que un participante sepa el idioma antes de unirse."
   },
   "Likes": {
     "title": "A quién le gustas",

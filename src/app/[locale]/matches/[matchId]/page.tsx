@@ -104,6 +104,7 @@ export default async function CourseDetailPage({
           <p className="text-xs text-ivory-muted">
             {c("byInstructor", { name: course.instructor.displayName })}
           </p>
+          <p className="text-sm text-gold mt-1">🌐 {c("language", { language: course.language })}</p>
           {course.priceInfo && <p className="text-sm text-gold mt-1">{course.priceInfo}</p>}
           {course.scheduleInfo && <p className="text-sm text-ivory-muted mt-1">{course.scheduleInfo}</p>}
         </div>

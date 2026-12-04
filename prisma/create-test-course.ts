@@ -67,6 +67,7 @@ async function main() {
     data: {
       instructorId: instructor.id,
       title: "Testkurs - yoga för nybörjare",
+      language: "Svenska",
       description:
         "Det här är en TESTKURS skapad av create-test-course.ts för att prova plattformen " +
         "(katalog, kursdetaljsida, gå-med-förfrågan, gruppchatt, videosamtal, närvarologg). " +

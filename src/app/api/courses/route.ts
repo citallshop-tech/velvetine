@@ -43,6 +43,7 @@ export async function POST(request: NextRequest) {
   const title = typeof body.title === "string" ? body.title.trim().slice(0, 200) : "";
   const description = typeof body.description === "string" ? body.description.trim().slice(0, TEXT_MAX) : "";
   const category = typeof body.category === "string" ? body.category.trim().slice(0, CATEGORY_MAX) : "";
+  const language = typeof body.language === "string" ? body.language.trim().slice(0, 60) : "";
   const locationType = body.locationType === "ONLINE" || body.locationType === "PHYSICAL" ? body.locationType : null;
   const locationCity = typeof body.locationCity === "string" ? body.locationCity.trim().slice(0, 100) : null;
   const locationAddress = typeof body.locationAddress === "string" ? body.locationAddress.trim().slice(0, 200) : null;
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
   const coverPhotoUrl = typeof body.coverPhotoUrl === "string" ? body.coverPhotoUrl : null;
   const publish = body.publish === true;
 
-  if (!title || !description || !category || !locationType || !paymentInfo) {
+  if (!title || !description || !category || !language || !locationType || !paymentInfo) {
     return NextResponse.json({ error: "Fyll i alla obligatoriska fält." }, { status: 400 });
   }
   if (locationType === "PHYSICAL" && !locationCity) {
@@ -69,6 +70,7 @@ export async function POST(request: NextRequest) {
       title,
       description,
       category,
+      language,
       locationType,
       locationCity,
       locationAddress,

@@ -214,6 +214,15 @@ model Course {
   category        String             // t.ex. "Träning & hälsa", "Musik", "Språk", "Hantverk"
   coverPhotoUrl   String?
 
+  // TILLAGD 2026-12-04 (på Christoffers begäran, under egen testning:
+  // "det måste finnas information om ... vilket språk den är på ... så
+  // det inte är en kund som tror kursen är på svenska och sen är det
+  // ett helt annat språk") - vilket språk kursen HÅLLS på (inte samma
+  // sak som webbplatsens UI-språk/locale). Fritext med ett default så
+  // ett `db push` aldrig krånglar på befintliga rader, men obligatoriskt
+  // ifyllt i praktiken via API-valideringen i api/courses/route.ts.
+  language        String             @default("Svenska")
+
   locationType    CourseLocationType
   // Bara ifyllt för PHYSICAL - stad/adress där kursen hålls.
   locationCity    String?

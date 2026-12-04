@@ -372,7 +372,19 @@
     "filterPhysical": "Vor Ort",
     "filterCityPlaceholder": "Stadt oder Gemeinde...",
     "filterCitySearch": "Suchen",
-    "filterReset": "Zurücksetzen"
+    "filterReset": "Zurücksetzen",
+    "language": "Sprache: {language}",
+    "online": "Online",
+    "physical": "Vor Ort",
+    "viewCourse": "Kurs ansehen",
+    "join": "Beitreten",
+    "joining": "Wird gesendet...",
+    "joined": "Anfrage gesendet",
+    "full": "Ausgebucht",
+    "spotsLeft": "{count} Plätze frei",
+    "spotsUnlimited": "Unbegrenzte Plätze",
+    "empty": "Momentan passen keine Kurse.",
+    "joinError": "Etwas ist schiefgelaufen, versuch es erneut."
   },
   "Matches": {
     "sayHi": "Sag Hallo!",
@@ -410,7 +422,8 @@
     "hideAttendanceLog": "Anwesenheitsprotokoll ausblenden",
     "loadingAttendance": "Lädt...",
     "noAttendanceYet": "Noch niemand hat an einem Videoanruf teilgenommen.",
-    "attendanceOngoing": "läuft"
+    "attendanceOngoing": "läuft",
+    "language": "Sprache: {language}"
   },
   "CreateCourse": {
     "title": "Kurs erstellen",
@@ -436,7 +449,11 @@
     "publish": "Veröffentlichen",
     "createFailed": "Der Kurs konnte nicht erstellt werden.",
     "needsTierTitle": "Du brauchst einen Kursleiterplan, um einen Kurs zu erstellen.",
-    "needsTierLink": "Pläne und Preise ansehen"
+    "needsTierLink": "Pläne und Preise ansehen",
+    "languageLabel": "Sprache des Kurses",
+    "languageOther": "Andere Sprache",
+    "languageOtherPlaceholder": "Sprache eingeben",
+    "languageHint": "Wichtig, damit Teilnehmer vor dem Beitritt die Kurssprache kennen."
   },
   "Likes": {
     "title": "Wer dich mag",
