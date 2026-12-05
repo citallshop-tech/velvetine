@@ -87,7 +87,7 @@ export default async function DiscoverPage({
     maxParticipants: c.maxParticipants,
     enrolledCount: c._count.enrollments,
     priceInfo: c.priceInfo,
-    coverPhotoUrl: c.coverPhotoUrl,
+    coverPhotoUrl: c.images[0]?.url ?? null,
     instructorName: c.instructor.displayName,
   }));
 

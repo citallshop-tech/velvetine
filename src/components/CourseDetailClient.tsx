@@ -6,6 +6,8 @@ import { DirectMessagePanel } from "@/components/DirectMessagePanel";
 import { EnrollmentManager } from "@/components/EnrollmentManager";
 import { CourseVideoCall } from "@/components/CourseVideoCall";
 import { CourseAttendanceHistory } from "@/components/CourseAttendanceHistory";
+import { CourseSessions } from "@/components/CourseSessions";
+import { CourseMaterials } from "@/components/CourseMaterials";
 
 interface Message {
   id: string;
@@ -26,25 +28,29 @@ export function CourseDetailClient({
   currentUserId,
   currentUserName,
   isInstructor,
-  jitsiRoomSlug,
+  videoCallUrl,
   initialMessages,
 }: {
   courseId: string;
   currentUserId: string;
   currentUserName: string;
   isInstructor: boolean;
-  jitsiRoomSlug: string;
+  videoCallUrl: string | null;
   initialMessages: Message[];
 }) {
   const [dm, setDm] = useState<{ userId: string; name: string } | null>(null);
 
   return (
     <>
+      <CourseSessions courseId={courseId} isInstructor={isInstructor} />
+
       <CourseVideoCall
         courseId={courseId}
-        jitsiRoomSlug={jitsiRoomSlug}
-        displayName={currentUserName}
+        videoCallUrl={videoCallUrl}
+        isInstructor={isInstructor}
       />
+
+      <CourseMaterials courseId={courseId} isInstructor={isInstructor} />
 
       {isInstructor && (
         <>

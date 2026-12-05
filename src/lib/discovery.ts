@@ -51,6 +51,11 @@ export async function getCourseCatalog(filters: CourseCatalogFilters = {}) {
     include: {
       instructor: { select: { id: true, displayName: true, tier: true } },
       _count: { select: { enrollments: { where: { status: "ACTIVE" } } } },
+      // TILLAGD 2026-12-04 (på Christoffers fråga om kursbilder) - den
+      // FÖRSTA kursbilden (se CourseImage i schema.prisma) används som
+      // omslagsbild i katalogen. Ersätter det gamla, aldrig använda
+      // Course.coverPhotoUrl-fältet.
+      images: { orderBy: { order: "asc" }, take: 1 },
     },
     orderBy: [
       { boostedUntil: "desc" },

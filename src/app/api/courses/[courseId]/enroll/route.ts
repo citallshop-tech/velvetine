@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUserId } from "@/lib/auth";
+import { sendPushToUser } from "@/lib/push";
 
 // NY 2026-12-03 (se claude/velvetine-status.md) - "Gå med"-knappen i
 // kurskatalogen skapar INTE längre en aktiv plats direkt, utan en
@@ -66,5 +67,24 @@ export async function POST(
     data: { courseId, userId, status: "PENDING" },
   });
 
+  await notifyNewRequest(course.instructorId, courseId, course.title, userId);
+
   return NextResponse.json({ enrollment: { id: enrollment.id, status: enrollment.status } });
+}
+
+// TILLAGD 2026-12-04 (på Christoffers fråga om vad mer som kan saknas för
+// att locka/behålla kunder) - en ny förfrågan pushades tidigare ALDRIG
+// till kursledaren, som därför bara kunde upptäcka den genom att själv
+// gå in och kolla "Mina kurser". Samma push-mönster som redan finns för
+// gruppchattmeddelanden (lib/push.ts).
+async function notifyNewRequest(instructorId: string, courseId: string, courseTitle: string, applicantId: string) {
+  const applicant = await prisma.user.findUnique({
+    where: { id: applicantId },
+    select: { displayName: true },
+  });
+  void sendPushToUser(instructorId, {
+    title: courseTitle,
+    body: `${applicant?.displayName ?? "Någon"} vill gå med i din kurs.`,
+    url: `/matches/${courseId}`,
+  });
 }

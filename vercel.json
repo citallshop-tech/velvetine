@@ -1,3 +1,9 @@
 {
-  "regions": ["arn1"]
+  "regions": ["arn1"],
+  "crons": [
+    {
+      "path": "/api/cron/course-reminders",
+      "schedule": "*/15 * * * *"
+    }
+  ]
 }

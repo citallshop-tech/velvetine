@@ -15,9 +15,9 @@ const PUBLIC_SEXUAL_SCORE_THRESHOLD = 0.7;
 // regardless of context.
 const PRIVATE_CHAT_SEXUAL_SCORE_THRESHOLD = 1.01; // effectively never trips on score alone
 
-export type ModerationContext = "profile_photo" | "showcase_photo" | "chat_image";
+export type ModerationContext = "profile_photo" | "showcase_photo" | "chat_image" | "course_image";
 
-const PUBLIC_CONTEXTS: ModerationContext[] = ["profile_photo", "showcase_photo"];
+const PUBLIC_CONTEXTS: ModerationContext[] = ["profile_photo", "showcase_photo", "course_image"];
 
 export interface ImageModerationResult {
   safe: boolean;

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link, redirect } from "@/i18n/navigation";
 import { getSessionUserId } from "@/lib/auth";
@@ -6,6 +7,47 @@ import { AppHeader } from "@/components/AppHeader";
 import { AppFooter } from "@/components/AppFooter";
 import { CourseDetailClient } from "@/components/CourseDetailClient";
 import { JoinCourseButton } from "@/components/JoinCourseButton";
+import { ShareCourseButton } from "@/components/ShareCourseButton";
+import { CourseGallery } from "@/components/CourseGallery";
+import { CourseReviews } from "@/components/CourseReviews";
+
+// NY 2026-12-04 (på Christoffers fråga: kan kursledare dela kursinfo på
+// sociala medier?) - ger varje kurssida sin egen titel/beskrivning/bild
+// när länken delas på Facebook, X, Messenger osv, istället för att bara
+// visa den generiska "Velvetine"-texten för alla sidor.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ matchId: string }>;
+}): Promise<Metadata> {
+  const { matchId: courseId } = await params;
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    include: { instructor: { select: { displayName: true } } },
+  });
+  if (!course) return {};
+
+  const description =
+    course.description?.slice(0, 200) ||
+    `En kurs av ${course.instructor.displayName} på Velvetine.`;
+  const title = `${course.title} – Velvetine`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title: course.title,
+      description,
+      type: "website",
+      images: [{ url: "/icons/icon-512.png", width: 512, height: 512 }],
+    },
+    twitter: {
+      card: "summary",
+      title: course.title,
+      description,
+    },
+  };
+}
 
 // OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - kursdetaljsida
 // istället för en-mot-en dejtingchatt. Rutten/mappnamnet "matches/[matchId]"
@@ -41,6 +83,15 @@ export default async function CourseDetailPage({
     redirect({ href: "/discover", locale });
     return;
   }
+
+  // TILLAGD 2026-12-04 (på Christoffers uttryckliga begäran: ska vara
+  // klart FÖRE lansering) - kursledarens egna paketerbjudanden
+  // ("3 kurser för 500 kr" osv), publikt synliga på ALLA den
+  // kursledarens kurssidor - marknadsföring, ingen betalning processas.
+  const coursePackages = await prisma.coursePackage.findMany({
+    where: { instructorId: course.instructorId, active: true },
+    orderBy: { createdAt: "asc" },
+  });
 
   const isInstructor = userId !== null && course.instructorId === userId;
   const enrollment =
@@ -107,8 +158,31 @@ export default async function CourseDetailPage({
           <p className="text-sm text-gold mt-1">🌐 {c("language", { language: course.language })}</p>
           {course.priceInfo && <p className="text-sm text-gold mt-1">{course.priceInfo}</p>}
           {course.scheduleInfo && <p className="text-sm text-ivory-muted mt-1">{course.scheduleInfo}</p>}
+          <ShareCourseButton title={course.title} />
         </div>
+
+        {coursePackages.length > 0 && (
+          <div className="border border-gold/30 rounded-sm bg-surface p-4 mb-4">
+            <p className="text-xs text-ivory-muted mb-2">{c("packagesHeading")}</p>
+            <div className="flex flex-col gap-2">
+              {coursePackages.map((pkg) => (
+                <div key={pkg.id}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-ivory text-sm">{pkg.title}</p>
+                    <span className="text-gold text-sm">{pkg.priceInfo}</span>
+                  </div>
+                  {pkg.description && (
+                    <p className="text-xs text-ivory-muted">{pkg.description}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
+
+      <CourseGallery courseId={courseId} isInstructor={isInstructor} />
+      <CourseReviews courseId={courseId} isInstructor={isInstructor} />
 
       {hasAccess && userId ? (
         <CourseDetailClient
@@ -116,7 +190,7 @@ export default async function CourseDetailPage({
           currentUserId={userId}
           currentUserName={me?.displayName ?? "Du"}
           isInstructor={isInstructor}
-          jitsiRoomSlug={course.jitsiRoomSlug}
+          videoCallUrl={course.videoCallUrl}
           initialMessages={initialMessages}
         />
       ) : (

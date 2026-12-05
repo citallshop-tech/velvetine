@@ -87,11 +87,13 @@ model User {
   sentAnnouncements       PlatformAnnouncement[]
 
   coursesTaught          Course[]        @relation("CourseInstructor")
+  coursePackages         CoursePackage[] @relation("CoursePackageInstructor")
   enrollments            Enrollment[]
   courseMessagesSent     CourseMessage[]
   directMessagesSent     CourseDirectMessage[] @relation("DirectMessageSender")
   directMessagesReceived CourseDirectMessage[] @relation("DirectMessageRecipient")
   courseAttendances      CourseAttendance[]
+  courseReviews          CourseReview[]
 
   blocksMade             Block[]   @relation("BlockerUser")
   blocksReceived         Block[]   @relation("BlockedUser")
@@ -212,6 +214,14 @@ model Course {
   descriptionEs   String?            @db.Text
 
   category        String             // t.ex. "Träning & hälsa", "Musik", "Språk", "Hantverk"
+  // ÖVERGIVET 2026-12-04 - fanns redan i schemat och lästes redan av
+  // kurskatalogen (discover/page.tsx), men ingen UI satte det någonsin -
+  // katalogen visade alltid platshållar-initialen. Ersatt av
+  // CourseImage nedan (kursledaren kan nu faktiskt ladda upp bilder);
+  // katalogen använder numera den första CourseImage-raden istället.
+  // Fältet ligger kvar oförändrat (inget `db push` som rör befintlig
+  // data), bara oanvänt av applikationskoden - samma mönster som
+  // jitsiRoomSlug ovan.
   coverPhotoUrl   String?
 
   // TILLAGD 2026-12-04 (på Christoffers begäran, under egen testning:
@@ -241,14 +251,30 @@ model Course {
   // enkel fritextlösning, ingen separat kalendermodell ännu.
   scheduleInfo    String?            @db.Text
 
-  // Ett Jitsi Meet-rum per kurs (gratis, inget konto krävs, stödjer
-  // grupper direkt). Slugen är unik och svår att gissa - rummet är
-  // alltså i praktiken privat utan extra inloggningslager. Jitsis
-  // standard-gränssnitt ger automatiskt den som startar samtalet
-  // (kursledaren, i vår flöde) moderatorrättigheter - bl.a. att tysta
-  // ned enskilda deltagare - UTAN extra kod; vi bäddar in det riktiga
-  // Jitsi-gränssnittet (inte en hoptryckt egen vy) för att få detta.
+  // ÖVERGIVET 2026-12-04 (på Christoffers begäran, se videoCallUrl
+  // nedan): var tänkt som ett Jitsi Meet-rum per kurs. Fältet ligger
+  // kvar oförändrat (inget `db push` som rör befintliga rader/data),
+  // men används inte längre av applikationskoden.
   jitsiRoomSlug   String             @unique @default(cuid())
+
+  // TILLAGD 2026-12-04 (på Christoffers begäran: "det är kursledaren
+  // som får stå för [videosamtals-kostnaden]") - kursledaren klistrar
+  // in sin EGEN videosamtalslänk (eget Zoom-/Teams-/Google Meet-konto
+  // osv). Plattformen visar bara en "Gå med"-knapp som länkar dit och
+  // äger/betalar/driftar ingen videoinfrastruktur alls - till skillnad
+  // från den tidigare inbäddade Jitsi-lösningen (jitsiRoomSlug ovan)
+  // där kostnad/underhåll annars hade landat på plattformen och skalat
+  // med antal kursledare/deltagare eller samtidig belastning.
+  videoCallUrl    String?
+
+  // TILLAGD 2026-12-04 (på Christoffers begäran: "sätt det på kurserna då
+  // men inte för mig ... folk vill ha det ska de kunna välja att
+  // aktivera det") - recensioner är OPT-IN per kurs, default AV. En
+  // kursledare som inte vill ha recensioner alls (som Christoffer själv)
+  // behöver inte göra något - ingen kurs visar recensioner förrän
+  // KURSLEDAREN SJÄLV sätter detta till true. Se CourseReview nedan för
+  // hur en enskild olämplig recension sedan kan döljas av kursledaren.
+  reviewsEnabled  Boolean            @default(false)
 
   status          CourseStatus       @default(DRAFT)
   boostedUntil    DateTime?          // extra synlighet i katalogen, om vi bygger en boost-funktion senare
@@ -260,10 +286,121 @@ model Course {
   messages        CourseMessage[]
   directMessages  CourseDirectMessage[]
   attendances     CourseAttendance[]
+  sessions        CourseSession[]
+  materials       CourseMaterial[]
+  images          CourseImage[]
+  reviews         CourseReview[]
 
   @@index([instructorId])
   @@index([status])
   @@index([category])
+}
+
+// TILLAGD 2026-12-04 (på Christoffers fråga: kan kursledare lägga in
+// bilder - t.ex. för att kursen ska se finare ut, eller visa upp exempel
+// på vad de gör, som en konst- eller sykurs) - ett litet bildgalleri per
+// kurs, allmänt synligt på kurssidan (samma princip som beskrivningen -
+// det är marknadsföring, ska synas för besökare utan konto också).
+// Ordnas med `order` (lägst visas först); den FÖRSTA bilden används även
+// som omslagsbild i kurskatalogen (ersätter det gamla, aldrig använda
+// Course.coverPhotoUrl-fältet - se kommentar vid det fältet ovan).
+model CourseImage {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id])
+  url       String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([courseId])
+}
+
+// TILLAGD 2026-12-04 (på Christoffers begäran: recensioner/betyg från
+// tidigare deltagare, som ett förtroendeelement för nya kunder som inte
+// känner kursledaren sedan innan). OPT-IN - se Course.reviewsEnabled -
+// och kursledaren kan dölja en enskild recension (`hidden`) utan att
+// radera den, enligt Christoffers uttryckliga krav: "om de får något som
+// är [olämpliga] saker ska de kunna neka det, dölja den ... jag vet av
+// egen erfarenhet att folk kan skicka och skriva äckliga saker i
+// sådant". En dold recension räknas INTE med i snittbetyget/antalet som
+// visas publikt, men författaren ser fortfarande sin egen recension.
+// Bara EN recension per (kurs, deltagare) - en ny sparning uppdaterar
+// den befintliga istället för att skapa en till.
+model CourseReview {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  rating    Int      // 1-5
+  comment   String?  @db.Text
+  hidden    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([courseId, userId])
+  @@index([courseId])
+}
+
+// TILLAGD 2026-12-04 (på Christoffers uttryckliga begäran: ska vara klart
+// FÖRE lansering, inte efteråt) - en strukturerad tidsbokning per
+// kurstillfälle, istället för bara fritext i Course.scheduleInfo (som
+// fortfarande finns kvar som en allmän beskrivning, t.ex. "Tisdagar
+// 18-19"). En kurs kan ha flera CourseSession-rader (ett per faktiskt
+// tillfälle/vecka). startAt används både för att visa "nästa tillfälle"
+// och för att trigga påminnelsemejl (se remindersSentAt och
+// api/cron/course-reminders).
+model CourseSession {
+  id               String    @id @default(cuid())
+  courseId         String
+  course           Course    @relation(fields: [courseId], references: [id])
+  startAt          DateTime
+  // Satt av påminnelse-cronjobbet när mejlet skickats, så samma
+  // tillfälle aldrig påminns om två gånger.
+  remindersSentAt  DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([courseId])
+  @@index([startAt])
+}
+
+// TILLAGD 2026-12-04 (på Christoffers uttryckliga begäran: ska vara klart
+// FÖRE lansering) - kursledaren delar material (länkar - t.ex. till ett
+// Google Drive-dokument, en PDF, en inspelning) med sina deltagare.
+// Bara en länk + titel, ingen egen filuppladdning/lagring - enklast
+// möjliga lösning som ändå löser behovet (dela material), i linje med
+// samma mönster som Course.videoCallUrl (kursledaren äger sitt eget
+// verktyg/lagring, Velvetine visar bara länken).
+model CourseMaterial {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id])
+  title     String
+  url       String
+  createdAt DateTime @default(now())
+
+  @@index([courseId])
+}
+
+// TILLAGD 2026-12-04 (på Christoffers uttryckliga begäran: ska vara klart
+// FÖRE lansering) - en kursledare kan sätta upp egna paketerbjudanden
+// ("3 kurser för 500 kr" osv) som marknadsföring, kopplat till
+// KURSLEDAREN (inte en enskild kurs, eftersom ett paket per definition
+// kan spänna över flera av deras kurser). Precis som all annan
+// prissättning på Velvetine är det här bara TEXT - Velvetine processar
+// aldrig betalningen, kursledaren sköter det helt själv direkt med
+// deltagaren (se Course.paymentInfo för samma princip).
+model CoursePackage {
+  id            String   @id @default(cuid())
+  instructorId  String
+  instructor    User     @relation("CoursePackageInstructor", fields: [instructorId], references: [id])
+  title         String
+  description   String   @db.Text
+  priceInfo     String
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  @@index([instructorId])
 }
 
 // TILLAGD 2026-12-03 (på Christoffers begäran): en kursledare ska kunna

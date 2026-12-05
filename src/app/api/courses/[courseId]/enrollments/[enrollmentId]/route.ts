@@ -1,6 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUserId } from "@/lib/auth";
+import { sendPushToUser } from "@/lib/push";
+
+// TILLAGD 2026-12-04 (på Christoffers fråga om vad mer som kan saknas för
+// att locka/behålla kunder) - deltagaren fick tidigare ALDRIG veta att
+// hen blivit godkänd/nekad/utkastad - bara att själv gå in och kolla om
+// statusen ändrats. Samma push-mönster som redan finns för
+// gruppchattmeddelanden och nya förfrågningar (lib/push.ts, enroll/route.ts).
+async function notifyDecision(
+  userId: string,
+  courseId: string,
+  courseTitle: string,
+  kind: "approved" | "rejected" | "removed"
+) {
+  const bodies: Record<"approved" | "rejected" | "removed", string> = {
+    approved: "Du är godkänd! Du har nu tillgång till chatt, material och videosamtal.",
+    rejected: "Din förfrågan om att gå med nekades av kursledaren.",
+    removed: "Du har tagits bort från kursen av kursledaren.",
+  };
+  void sendPushToUser(userId, {
+    title: courseTitle,
+    body: bodies[kind],
+    url: `/matches/${courseId}`,
+  });
+}
 
 // NY 2026-12-03 - kursledaren godkänner/nekar en väntande förfrågan, eller
 // kastar ut en aktiv deltagare. Allt annat (chatt/video) kollar ACTIVE-
@@ -50,6 +74,7 @@ export async function PATCH(
       where: { id: enrollmentId },
       data: { status: "ACTIVE", joinedAt: new Date(), decidedAt: new Date() },
     });
+    await notifyDecision(updated.userId, courseId, course.title, "approved");
     return NextResponse.json({ enrollment: { id: updated.id, status: updated.status } });
   }
 
@@ -61,6 +86,7 @@ export async function PATCH(
       where: { id: enrollmentId },
       data: { status: "REJECTED", decidedAt: new Date() },
     });
+    await notifyDecision(updated.userId, courseId, course.title, "rejected");
     return NextResponse.json({ enrollment: { id: updated.id, status: updated.status } });
   }
 
@@ -72,5 +98,6 @@ export async function PATCH(
     where: { id: enrollmentId },
     data: { status: "REMOVED", decidedAt: new Date() },
   });
+  await notifyDecision(updated.userId, courseId, course.title, "removed");
   return NextResponse.json({ enrollment: { id: updated.id, status: updated.status } });
 }

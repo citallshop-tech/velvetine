@@ -9,6 +9,13 @@ import { getSessionUserId } from "@/lib/auth";
 // anledningarna till att Stripe pausade utbetalningar - villkoren
 // måste spegla vad tjänsten faktiskt är innan vi svarar deras
 // granskningsteam.
+//
+// UPPDATERAD 2026-12-04 - lade till ett stycke i avsnitt 3 (alla 4
+// språk) om att kursledaren själv tillhandahåller och äger sitt eget
+// videosamtalsverktyg (t.ex. eget Zoom-konto) och ansvarar för dess
+// kostnad/tillgänglighet/kapacitet - Velvetine äger ingen
+// videoinfrastruktur alls. Se avsnitt "Videosamtal bytt till extern
+// länk" i velvetine-status.md för bakgrunden till beslutet.
 export default async function TermsPage({
   params,
 }: {
@@ -20,7 +27,7 @@ export default async function TermsPage({
 
   if (locale === "en") {
     return (
-      <LegalPage title="Terms" updated="December 3, 2026" homeHref={homeHref}>
+      <LegalPage title="Terms" updated="December 4, 2026" homeHref={homeHref}>
         <p className="text-xs">
           The Swedish version of these terms is the legally authoritative
           one. This English version is provided for convenience.
@@ -92,6 +99,19 @@ export default async function TermsPage({
             teaching that course (such as consumer protection or
             tax rules). Velvetine only provides the listing, enrollment,
             chat, and video-call tools described in section 4.
+          </p>
+          <p>
+            For video calls, a course leader supplies and links to their own
+            video-call tool (for example their own Zoom, Teams, or Google
+            Meet account) when creating or editing their course.{" "}
+            <strong>Velvetine does not provide, host, or pay for any
+            video-call infrastructure</strong> - we only store and display
+            the link the course leader has entered. The course leader is
+            responsible for that tool&apos;s availability, cost, and
+            capacity (for example how many participants it allows), and for
+            any data handled within it once a participant leaves Velvetine
+            to join the call. Velvetine cannot see or control what happens
+            inside a course leader&apos;s own video-call tool.
           </p>
         </section>
 
@@ -213,7 +233,7 @@ export default async function TermsPage({
 
   if (locale === "de") {
     return (
-      <LegalPage title="Nutzungsbedingungen" updated="3. Dezember 2026" homeHref={homeHref}>
+      <LegalPage title="Nutzungsbedingungen" updated="4. Dezember 2026" homeHref={homeHref}>
         <p className="text-xs">
           Die schwedische Version dieser Bedingungen ist rechtlich
           maßgeblich. Diese deutsche Version dient nur der Übersicht.
@@ -293,6 +313,21 @@ export default async function TermsPage({
             Verbraucherschutz- oder Steuerrecht). Velvetine stellt nur die
             in Abschnitt 4 beschriebenen Werkzeuge für Angebot, Anmeldung,
             Chat und Videoanrufe bereit.
+          </p>
+          <p>
+            Für Videoanrufe stellt ein Kursleiter sein eigenes
+            Videoanruf-Tool bereit und verlinkt es (zum Beispiel ein eigenes
+            Zoom-, Teams- oder Google-Meet-Konto), wenn er seinen Kurs
+            erstellt oder bearbeitet. <strong>Velvetine stellt keine
+            Videoanruf-Infrastruktur bereit, hostet keine und bezahlt
+            keine</strong> - wir speichern und zeigen nur den Link an, den
+            der Kursleiter eingegeben hat. Der Kursleiter ist verantwortlich
+            für die Verfügbarkeit, Kosten und Kapazität dieses Tools (zum
+            Beispiel wie viele Teilnehmer es zulässt) und für alle Daten, die
+            darin verarbeitet werden, sobald ein Teilnehmer Velvetine
+            verlässt, um dem Anruf beizutreten. Velvetine kann nicht sehen
+            oder kontrollieren, was innerhalb des eigenen Videoanruf-Tools
+            eines Kursleiters geschieht.
           </p>
         </section>
 
@@ -420,7 +455,7 @@ export default async function TermsPage({
 
   if (locale === "es") {
     return (
-      <LegalPage title="Términos" updated="3 de diciembre de 2026" homeHref={homeHref}>
+      <LegalPage title="Términos" updated="4 de diciembre de 2026" homeHref={homeHref}>
         <p className="text-xs">
           La versión en sueco de estos términos es la legalmente
           vinculante. Esta versión en español se ofrece como referencia.
@@ -495,6 +530,20 @@ export default async function TermsPage({
             ese curso (como protección al consumidor o normativa fiscal).
             Velvetine solo proporciona las herramientas de anuncio,
             inscripción, chat y videollamadas descritas en la sección 4.
+          </p>
+          <p>
+            Para las videollamadas, el instructor proporciona y enlaza su
+            propia herramienta de videollamada (por ejemplo, su propia
+            cuenta de Zoom, Teams o Google Meet) al crear o editar su curso.{" "}
+            <strong>Velvetine no proporciona, aloja ni paga ninguna
+            infraestructura de videollamadas</strong> - solo almacenamos y
+            mostramos el enlace que el instructor ha introducido. El
+            instructor es responsable de la disponibilidad, el coste y la
+            capacidad de esa herramienta (por ejemplo, cuántos participantes
+            permite), y de cualquier dato tratado dentro de ella una vez que
+            un participante sale de Velvetine para unirse a la llamada.
+            Velvetine no puede ver ni controlar lo que ocurre dentro de la
+            herramienta de videollamada propia del instructor.
           </p>
         </section>
 
@@ -618,7 +667,7 @@ export default async function TermsPage({
   }
 
   return (
-    <LegalPage title="Villkor" updated="3 december 2026" homeHref={homeHref}>
+    <LegalPage title="Villkor" updated="4 december 2026" homeHref={homeHref}>
       <section>
         <h2>1. Vem får använda Velvetine</h2>
         <p>
@@ -685,6 +734,19 @@ export default async function TermsPage({
           exempel konsumentskydd eller skatteregler). Velvetine
           tillhandahåller bara verktygen för annonsering, anmälan, chatt
           och videosamtal som beskrivs i avsnitt 4.
+        </p>
+        <p>
+          För videosamtal tillhandahåller och länkar kursledaren sitt eget
+          videosamtalsverktyg (till exempel ett eget Zoom-, Teams- eller
+          Google Meet-konto) när kursen skapas eller redigeras.{" "}
+          <strong>Velvetine tillhandahåller, driftar eller betalar inte för
+          någon videosamtalsinfrastruktur</strong> - vi lagrar och visar
+          bara länken som kursledaren själv har angett. Kursledaren ansvarar
+          för det verktygets tillgänglighet, kostnad och kapacitet (till
+          exempel hur många deltagare det tillåter), samt för eventuella
+          uppgifter som hanteras i det när en deltagare lämnar Velvetine för
+          att gå med i samtalet. Velvetine kan varken se eller kontrollera
+          vad som sker i kursledarens eget videosamtalsverktyg.
         </p>
       </section>
 

@@ -4,6 +4,7 @@ import { getSessionUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AppFooter } from "@/components/AppFooter";
 import { AppHeader } from "@/components/AppHeader";
+import { ShareCourseInline } from "@/components/ShareCourseInline";
 
 // OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - "Mina kurser"
 // istället för en-mot-en matchlista. Tre sektioner: kurser jag HÅLLER I
@@ -68,21 +69,23 @@ export default async function MyCoursesPage({
             <p className="text-sm text-ivory-muted mb-2">{t("coursesITeach")}</p>
             <div className="flex flex-col gap-3">
               {taught.map((course) => (
-                <Link
+                <div
                   key={course.id}
-                  href={`/matches/${course.id}`}
-                  className="border border-border rounded-sm bg-surface p-4 flex items-center justify-between hover:border-gold transition-colors"
+                  className="border border-border rounded-sm bg-surface p-4 flex items-center justify-between gap-3 hover:border-gold transition-colors"
                 >
-                  <div className="min-w-0">
+                  <Link href={`/matches/${course.id}`} className="min-w-0 flex-1">
                     <p className="text-ivory truncate">{course.title}</p>
                     <p className="text-xs text-ivory-muted">{t(`status.${course.status}`)}</p>
+                  </Link>
+                  <div className="flex items-center gap-3 shrink-0">
+                    {course._count.enrollments > 0 && (
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-gold text-ink font-medium">
+                        {course._count.enrollments}
+                      </span>
+                    )}
+                    <ShareCourseInline title={course.title} locale={locale} courseId={course.id} />
                   </div>
-                  {course._count.enrollments > 0 && (
-                    <span className="shrink-0 text-xs px-2 py-0.5 rounded-full bg-gold text-ink font-medium">
-                      {course._count.enrollments}
-                    </span>
-                  )}
-                </Link>
+                </div>
               ))}
             </div>
           </section>

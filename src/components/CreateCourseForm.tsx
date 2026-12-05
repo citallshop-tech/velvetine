@@ -22,6 +22,7 @@ export function CreateCourseForm() {
   const [paymentInfo, setPaymentInfo] = useState("");
   const [priceInfo, setPriceInfo] = useState("");
   const [scheduleInfo, setScheduleInfo] = useState("");
+  const [videoCallUrl, setVideoCallUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,6 +43,7 @@ export function CreateCourseForm() {
         paymentInfo,
         priceInfo: priceInfo || undefined,
         scheduleInfo: scheduleInfo || undefined,
+        videoCallUrl: videoCallUrl || undefined,
         publish,
       }),
     });
@@ -175,6 +177,21 @@ export function CreateCourseForm() {
           className={inputClass}
         />
       </div>
+      <div>
+        <label className="block text-sm text-ivory-muted mb-1">{t("videoCallUrlLabel")}</label>
+        <input
+          type="url"
+          value={videoCallUrl}
+          onChange={(e) => setVideoCallUrl(e.target.value)}
+          placeholder={t("videoCallUrlPlaceholder")}
+          className={inputClass}
+        />
+        <p className="text-xs text-ivory-muted mt-1">{t("videoCallUrlHint")}</p>
+      </div>
+
+      <p className="text-xs text-ivory-muted border border-border rounded-sm p-3">
+        {t("imagesNotice")}
+      </p>
 
       {error && <p className="text-sm text-ivory-muted">{error}</p>}
 

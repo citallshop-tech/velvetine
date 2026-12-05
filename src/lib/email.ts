@@ -229,6 +229,53 @@ export async function sendBroadcastEmail(
   }
 }
 
+/**
+ * TILLAGD 2026-12-04 (på Christoffers uttryckliga begäran: ska vara klart
+ * FÖRE lansering) - påminnelse inför ett bokat kurstillfälle
+ * (CourseSession), skickad av cronjobbet i
+ * api/cron/course-reminders/route.ts till kursledaren och alla ACTIVE
+ * deltagare. Samma no-op-om-ingen-nyckel-mönster som resten av filen.
+ */
+export async function sendCourseReminderEmail(
+  to: string,
+  courseTitle: string,
+  startAt: Date,
+  courseUrl: string
+): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const whenText = startAt.toLocaleString("sv-SE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  if (!apiKey) {
+    console.log(`[e-post ej konfigurerad] Kurspåminnelse till ${to}: "${courseTitle}" ${whenText}`);
+    return;
+  }
+
+  const res = await fetch(RESEND_API_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: FROM_ADDRESS,
+      to,
+      subject: `Påminnelse: ${courseTitle} snart igång – Velvetine`,
+      html: `<p>Påminnelse om att <strong>${courseTitle}</strong> börjar ${whenText}.</p><p><a href="${courseUrl}">${courseUrl}</a></p>`,
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Resend API error: ${res.status} ${text}`);
+  }
+}
+
 export async function sendNewMessageEmail(
   to: string,
   senderName: string,

@@ -125,6 +125,9 @@ export default async function DashboardPage({
           <Link href="/courses/create" className="text-gold hover:text-gold-bright">
             {t("createCourseLink")} →
           </Link>
+          <Link href="/packages" className="text-gold hover:text-gold-bright">
+            {t("managePackagesLink")} →
+          </Link>
         </section>
 
         <NotificationToggle />

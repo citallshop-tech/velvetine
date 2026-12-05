@@ -54,6 +54,11 @@ export async function POST(request: NextRequest) {
   const paymentInfo = typeof body.paymentInfo === "string" ? body.paymentInfo.trim().slice(0, TEXT_MAX) : "";
   const priceInfo = typeof body.priceInfo === "string" ? body.priceInfo.trim().slice(0, 200) : null;
   const scheduleInfo = typeof body.scheduleInfo === "string" ? body.scheduleInfo.trim().slice(0, TEXT_MAX) : null;
+  const videoCallUrlRaw = typeof body.videoCallUrl === "string" ? body.videoCallUrl.trim().slice(0, 500) : null;
+  // Enkel sanering - måste vara en riktig http(s)-länk eller tomt, annars
+  // sparar vi inte skräp som senare visas som en trasig "Gå med"-knapp.
+  const videoCallUrl =
+    videoCallUrlRaw && /^https?:\/\//i.test(videoCallUrlRaw) ? videoCallUrlRaw : null;
   const coverPhotoUrl = typeof body.coverPhotoUrl === "string" ? body.coverPhotoUrl : null;
   const publish = body.publish === true;
 
@@ -78,6 +83,7 @@ export async function POST(request: NextRequest) {
       paymentInfo,
       priceInfo,
       scheduleInfo,
+      videoCallUrl,
       coverPhotoUrl,
       status: publish ? "PUBLISHED" : "DRAFT",
     },
