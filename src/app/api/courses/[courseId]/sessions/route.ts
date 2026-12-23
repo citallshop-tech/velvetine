@@ -2,23 +2,42 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUserId } from "@/lib/auth";
 
-// NY 2026-12-04 (på Christoffers uttryckliga begäran: ska vara klart FÖRE
-// lansering) - strukturerad tidsbokning (CourseSession) istället för
-// bara fritext i Course.scheduleInfo. Sessionslistan är PUBLIK (samma
-// princip som kursbeskrivningen - en besökare ska kunna se när nästa
-// tillfälle är innan de bestämmer sig för att gå med), men bara
-// kursledaren får lägga till/ta bort tillfällen.
+// ÄNDRAD 2026-12-23 (på Christoffers begäran) - varje tillfälle kan nu
+// ha en egen platsgräns (capacity, annars kursens maxParticipants) och
+// en publik notis (t.ex. "ta med egna köksknivar"). GET räknar ut och
+// returnerar lediga platser per tillfälle, så den publika kurssidan kan
+// visa "9/10 lediga platser" utan att själv behöva räkna. instructorId
+// avslöjar inget privat - participantNote/instructorNote skickas ALDRIG
+// med härifrån (de är inte för en anonym/publik besökare), bara via
+// den separata privata rutten nedan (se GET i den filen).
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ courseId: string }> }
 ) {
   const { courseId } = await params;
+  const course = await prisma.course.findUnique({ where: { id: courseId } });
+  if (!course) {
+    return NextResponse.json({ error: "Hittades inte." }, { status: 404 });
+  }
+
   const sessions = await prisma.courseSession.findMany({
     where: { courseId },
     orderBy: { startAt: "asc" },
+    include: { _count: { select: { enrollments: { where: { status: "ACTIVE" } } } } },
   });
+
   return NextResponse.json({
-    sessions: sessions.map((s) => ({ id: s.id, startAt: s.startAt.toISOString() })),
+    sessions: sessions.map((s) => {
+      const capacity = s.capacity ?? course.maxParticipants;
+      return {
+        id: s.id,
+        startAt: s.startAt.toISOString(),
+        capacity,
+        spotsTaken: s._count.enrollments,
+        spotsLeft: capacity === null ? null : Math.max(0, capacity - s._count.enrollments),
+        publicNote: s.publicNote,
+      };
+    }),
   });
 }
 
@@ -50,9 +69,26 @@ export async function POST(
     return NextResponse.json({ error: "Tillfället måste vara i framtiden." }, { status: 400 });
   }
 
+  const capacity =
+    typeof body?.capacity === "number" && Number.isFinite(body.capacity) ? Math.max(0, Math.floor(body.capacity)) : null;
+  const publicNote = typeof body?.publicNote === "string" ? body.publicNote.trim().slice(0, 1000) || null : null;
+  const participantNote =
+    typeof body?.participantNote === "string" ? body.participantNote.trim().slice(0, 1000) || null : null;
+  const instructorNote =
+    typeof body?.instructorNote === "string" ? body.instructorNote.trim().slice(0, 1000) || null : null;
+
   const session = await prisma.courseSession.create({
-    data: { courseId, startAt },
+    data: { courseId, startAt, capacity, publicNote, participantNote, instructorNote },
   });
 
-  return NextResponse.json({ session: { id: session.id, startAt: session.startAt.toISOString() } });
+  return NextResponse.json({
+    session: {
+      id: session.id,
+      startAt: session.startAt.toISOString(),
+      capacity: session.capacity,
+      publicNote: session.publicNote,
+      participantNote: session.participantNote,
+      instructorNote: session.instructorNote,
+    },
+  });
 }

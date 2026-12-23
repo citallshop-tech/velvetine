@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { AppFooter } from "@/components/AppFooter";
 import { AppHeader } from "@/components/AppHeader";
 import { ShareCourseInline } from "@/components/ShareCourseInline";
+import { PackageRedeemForm } from "@/components/PackageRedeemForm";
 
 // OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - "Mina kurser"
 // istället för en-mot-en matchlista. Tre sektioner: kurser jag HÅLLER I
@@ -54,13 +55,25 @@ export default async function MyCoursesPage({
         />
       </div>
 
-      <div className="max-w-md mx-auto mb-6">
+      <div className="max-w-md mx-auto mb-6 flex flex-col gap-2">
         <Link
           href="/courses/create"
           className="block w-full text-center py-3 rounded-sm border border-gold text-gold hover:bg-gold/10 transition-colors text-sm"
         >
           {t("createCourse")}
         </Link>
+        {taught.length > 0 && (
+          <Link
+            href="/packages"
+            className="block w-full text-center py-2 rounded-sm text-ivory-muted hover:text-gold transition-colors text-xs"
+          >
+            Hantera paket
+          </Link>
+        )}
+      </div>
+
+      <div className="max-w-md mx-auto mb-6">
+        <PackageRedeemForm />
       </div>
 
       <div className="max-w-md mx-auto flex flex-col gap-8">

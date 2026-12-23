@@ -26,7 +26,10 @@ export function ShareCourseInline({
   async function handleShare(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    const url = `${window.location.origin}/${locale}/matches/${courseId}`;
+    // ÄNDRAD 2026-12-23 - pekade tidigare på det låsta kursrummet
+    // (/matches/..), som en utomstående inte kommer åt sedan den sidan
+    // stängdes helt. Delar nu den publika infosidan istället.
+    const url = `${window.location.origin}/${locale}/courses/${courseId}`;
 
     if (typeof navigator.share === "function") {
       try {

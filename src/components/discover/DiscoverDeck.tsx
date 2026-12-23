@@ -99,7 +99,11 @@ export function DiscoverDeck({
                   : t("spotsUnlimited")}
               </p>
               <div className="mt-auto pt-2 flex items-center gap-3">
-                <Link href={`/matches/${course.id}`} className="text-sm text-gold hover:text-gold-bright">
+                {/* ÄNDRAD 2026-12-23 - länkar nu till den publika infosidan
+                    (/courses/[id]) istället för det låsta kursrummet
+                    (/matches/[id]), som en spekulant inte längre kommer
+                    åt innan de är godkänd deltagare. */}
+                <Link href={`/courses/${course.id}`} className="text-sm text-gold hover:text-gold-bright">
                   {t("viewCourse")} →
                 </Link>
                 {!isLoggedIn ? (

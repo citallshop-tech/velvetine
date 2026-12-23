@@ -14,16 +14,28 @@ import { useTranslations } from "next-intl";
 // Se även generateMetadata i matches/[matchId]/page.tsx som gör att
 // länken får en snygg förhandsvisning (titel/beskrivning/bild) när den
 // klistras in någon annanstans.
-export function ShareCourseButton({ title }: { title: string }) {
+// ÄNDRAD 2026-12-23 - tar nu emot en valfri `url`-prop. Behövs sedan
+// kursrummet (matches/[matchId]) låstes helt: knappen fick annars tag i
+// den låsta rumslänken via window.location.href, som ingen utomstående
+// kan öppna. Kursledaren vill dela den PUBLIKA infosidan
+// (/courses/[id]) istället, så den sidan skickar in den länken
+// explicit. Utan prop beter sig knappen som förut (delar sidans egen URL).
+export function ShareCourseButton({ title, url: urlProp }: { title: string; url?: string }) {
   const t = useTranslations("Course");
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(urlProp ?? "");
   const [copied, setCopied] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
 
   useEffect(() => {
-    setUrl(window.location.href);
+    if (urlProp) {
+      // En path (t.ex. "/courses/abc123") görs om till en absolut länk;
+      // redan absolut (http...) används som den är.
+      setUrl(urlProp.startsWith("http") ? urlProp : `${window.location.origin}${urlProp}`);
+    } else {
+      setUrl(window.location.href);
+    }
     setCanNativeShare(typeof navigator.share === "function");
-  }, []);
+  }, [urlProp]);
 
   async function handleShare() {
     if (canNativeShare) {
