@@ -130,7 +130,7 @@ export default async function MyCoursesPage({
                 <p className="text-xs text-ivory-muted">{e.course.instructor.displayName}</p>
                 {e.session && (
                   <p className="text-xs text-gold mt-1">
-                    {e.session.startAt.toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" })}
+                    {e.session.startAt.toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Stockholm" })}
                   </p>
                 )}
                 {e.session?.participantNote && (

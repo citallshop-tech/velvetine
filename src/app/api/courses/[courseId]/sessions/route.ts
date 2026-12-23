@@ -6,10 +6,20 @@ import { getSessionUserId } from "@/lib/auth";
 // ha en egen platsgräns (capacity, annars kursens maxParticipants) och
 // en publik notis (t.ex. "ta med egna köksknivar"). GET räknar ut och
 // returnerar lediga platser per tillfälle, så den publika kurssidan kan
-// visa "9/10 lediga platser" utan att själv behöva räkna. instructorId
-// avslöjar inget privat - participantNote/instructorNote skickas ALDRIG
-// med härifrån (de är inte för en anonym/publik besökare), bara via
-// den separata privata rutten nedan (se GET i den filen).
+// visa "9/10 lediga platser" utan att själv behöva räkna.
+//
+// RÄTTAD 2026-12-23 (hittad via test: deltagaren såg aldrig
+// "Till deltagarna"-texten i kursrummet) - den här GET-rutten anropas
+// INTE bara från den publika/anonyma kurssidan, utan också från
+// CourseSessions-komponenten inuti det inloggade kursrummet
+// (CourseDetailClient). Den gamla koden tog bort participantNote/
+// instructorNote helt oavsett vem som frågade, så en godkänd deltagare
+// kunde ALDRIG se "Till deltagarna"-fältet - bara kursledaren kunde se
+// det, och bara genom att öppna redigeringsläget. Nu kollar vi vem som
+// frågar: kursledaren får instructorNote (sitt eget minne) OCH
+// participantNote, en godkänd (ACTIVE) deltagare får bara
+// participantNote, alla andra (anonyma besökare på publika sidan) får
+// ingetdera - precis som innan.
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ courseId: string }> }
@@ -19,6 +29,17 @@ export async function GET(
   if (!course) {
     return NextResponse.json({ error: "Hittades inte." }, { status: 404 });
   }
+
+  const userId = await getSessionUserId();
+  const isInstructor = userId !== null && course.instructorId === userId;
+  let isActiveParticipant = false;
+  if (userId && !isInstructor) {
+    const enrollment = await prisma.enrollment.findUnique({
+      where: { courseId_userId: { courseId, userId } },
+    });
+    isActiveParticipant = enrollment?.status === "ACTIVE";
+  }
+  const canSeeParticipantNote = isInstructor || isActiveParticipant;
 
   const sessions = await prisma.courseSession.findMany({
     where: { courseId },
@@ -49,6 +70,8 @@ export async function GET(
         spotsTaken,
         spotsLeft: capacity === null ? null : Math.max(0, capacity - spotsTaken),
         publicNote: s.publicNote,
+        ...(canSeeParticipantNote ? { participantNote: s.participantNote } : {}),
+        ...(isInstructor ? { instructorNote: s.instructorNote } : {}),
       };
     }),
   });

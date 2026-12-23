@@ -164,6 +164,8 @@ export default async function CourseDetailPage({
         currentUserId={userId}
         currentUserName={me?.displayName ?? "Du"}
         isInstructor={isInstructor}
+        instructorId={course.instructorId}
+        instructorName={course.instructor.displayName}
         videoCallUrl={course.videoCallUrl}
         initialMessages={initialMessages}
       />

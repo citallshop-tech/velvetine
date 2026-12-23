@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChatThread } from "@/components/ChatThread";
 import { DirectMessagePanel } from "@/components/DirectMessagePanel";
 import { EnrollmentManager } from "@/components/EnrollmentManager";
@@ -28,6 +29,8 @@ export function CourseDetailClient({
   currentUserId,
   currentUserName,
   isInstructor,
+  instructorId,
+  instructorName,
   videoCallUrl,
   initialMessages,
 }: {
@@ -35,9 +38,12 @@ export function CourseDetailClient({
   currentUserId: string;
   currentUserName: string;
   isInstructor: boolean;
+  instructorId: string;
+  instructorName: string;
   videoCallUrl: string | null;
   initialMessages: Message[];
 }) {
+  const t = useTranslations("Chat");
   const [dm, setDm] = useState<{ userId: string; name: string } | null>(null);
 
   return (
@@ -54,9 +60,30 @@ export function CourseDetailClient({
 
       {isInstructor && (
         <>
-          <EnrollmentManager courseId={courseId} />
+          <EnrollmentManager
+            courseId={courseId}
+            onStartDirectMessage={(userId, name) => setDm({ userId, name })}
+          />
           <CourseAttendanceHistory courseId={courseId} />
         </>
+      )}
+
+      {/* TILLAGD 2026-12-23 (hittad via test: en deltagare kunde bara
+          börja en privat chatt genom att klicka "Skriv privat" bredvid
+          ett GRUPPCHATTMEDDELANDE från kursledaren - om kursledaren
+          aldrig skrivit något i gruppen hade deltagaren ingen väg alls
+          att nå kursledaren privat. Nu finns en egen, alltid synlig
+          knapp för det, oavsett om någon redan skrivit något.) */}
+      {!isInstructor && (
+        <div className="max-w-md mx-auto w-full px-4 pb-2">
+          <button
+            type="button"
+            onClick={() => setDm({ userId: instructorId, name: instructorName })}
+            className="text-xs text-gold hover:text-gold-bright border border-gold/40 rounded-sm px-3 py-1.5"
+          >
+            {t("messageInstructor", { name: instructorName })}
+          </button>
+        </div>
       )}
 
       <ChatThread

@@ -15,8 +15,24 @@ interface EnrollmentRow {
 // tänker så inte vem som helst bara kan komma in i deras kurser de andra
 // betalat för. Eller om någon är otrevlig så borde ledaren kunna kasta
 // ut den." Visas bara för kursledaren (se matches/[matchId]/page.tsx).
-export function EnrollmentManager({ courseId }: { courseId: string }) {
+//
+// RÄTTAD 2026-12-23 (hittad via test: kursledaren hade ingen möjlighet
+// att se eller svara på ett privat meddelande en deltagare skickat,
+// om inte deltagaren FÖRST skrivit i gruppchatten - "Skriv privat"
+// fanns bara bredvid gruppchattmeddelanden. CourseDetailClient.tsx:s
+// egen kommentar sa redan att det skulle gå att öppna en privat chatt
+// "från deltagarlistan om man är kursledare", men knappen saknades
+// här. Lagt till en onStartDirectMessage-prop + en "Skriv privat"-knapp
+// per aktiv deltagare, så kursledaren alltid kan nå ut proaktivt.
+export function EnrollmentManager({
+  courseId,
+  onStartDirectMessage,
+}: {
+  courseId: string;
+  onStartDirectMessage?: (userId: string, name: string) => void;
+}) {
   const t = useTranslations("Course");
+  const tc = useTranslations("Chat");
   const [rows, setRows] = useState<EnrollmentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -97,13 +113,23 @@ export function EnrollmentManager({ courseId }: { courseId: string }) {
             {active.map((r) => (
               <div key={r.id} className="flex items-center justify-between gap-2">
                 <span className="text-sm text-ivory truncate">{r.user.displayName}</span>
-                <button
-                  onClick={() => act(r.id, "remove")}
-                  disabled={busyId === r.id}
-                  className="px-2.5 py-1 text-xs rounded-sm border border-border text-ivory-muted hover:border-wine hover:text-wine disabled:opacity-50 shrink-0"
-                >
-                  {t("removeParticipant")}
-                </button>
+                <div className="flex gap-1.5 shrink-0">
+                  {onStartDirectMessage && (
+                    <button
+                      onClick={() => onStartDirectMessage(r.user.id, r.user.displayName)}
+                      className="px-2.5 py-1 text-xs rounded-sm border border-gold/40 text-gold hover:border-gold"
+                    >
+                      {tc("writePrivately")}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => act(r.id, "remove")}
+                    disabled={busyId === r.id}
+                    className="px-2.5 py-1 text-xs rounded-sm border border-border text-ivory-muted hover:border-wine hover:text-wine disabled:opacity-50"
+                  >
+                    {t("removeParticipant")}
+                  </button>
+                </div>
               </div>
             ))}
           </div>

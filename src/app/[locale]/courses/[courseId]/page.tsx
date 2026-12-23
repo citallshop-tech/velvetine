@@ -186,7 +186,7 @@ export default async function PublicCoursePage({
                 <li key={s.id} className="text-sm">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-ivory">
-                      {s.startAt.toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" })}
+                      {s.startAt.toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Stockholm" })}
                     </span>
                     {s.spotsLeft != null && (
                       <span className={s.spotsLeft === 0 ? "text-wine text-xs" : "text-gold text-xs"}>
