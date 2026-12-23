@@ -469,7 +469,9 @@
     "locationOnline": "🌐 Online / remote",
     "locationPhysical": "📍 {city}",
     "locationAddressLabel": "Location",
-    "locationAddressHint": "Only shown to approved participants."
+    "locationAddressHint": "Only shown to approved participants.",
+    "leaveCourse": "Leave course",
+    "leaveConfirm": "Are you sure you want to leave this course? You can request to join again later, but the instructor will need to approve you again."
   },
   "Packages": {
     "title": "Course packages",
@@ -651,6 +653,17 @@
     "uploadingImage": "Uploading...",
     "removeImage": "Remove",
     "imageUploadFailed": "Image upload failed.",
-    "editSaveFailed": "Could not save the changes."
+    "editSaveFailed": "Could not save the changes.",
+    "loadCourseFailed": "Couldn't load the course details.",
+    "syncTitle": "📅 Sync with your phone's calendar",
+    "syncAlwaysHint": "All your course sessions (and the courses you've joined yourself) automatically show up in your regular calendar app - you never have to add them by hand.",
+    "syncOpenToggle": "Show me how",
+    "syncExplainTitle": "How it works",
+    "syncExplainBody": "Open the link below on your phone and it will add Velvetine as its own calendar in your regular calendar app (e.g. Apple Calendar or Google Calendar). Anything you add in Velvetine then shows up there automatically.",
+    "syncFetchingLink": "Fetching link...",
+    "syncOpenInPhoneApp": "Open in calendar app",
+    "syncCopyButton": "Copy link",
+    "syncCopiedLabel": "Copied!",
+    "syncGoogleOutlookHint": "Using Google Calendar or Outlook on your computer? Paste the copied link there under \"Add calendar via URL\" instead."
   }
 }

@@ -469,7 +469,9 @@
     "locationOnline": "🌐 Online / Fernunterricht",
     "locationPhysical": "📍 {city}",
     "locationAddressLabel": "Ort",
-    "locationAddressHint": "Wird nur genehmigten Teilnehmern angezeigt."
+    "locationAddressHint": "Wird nur genehmigten Teilnehmern angezeigt.",
+    "leaveCourse": "Kurs verlassen",
+    "leaveConfirm": "Bist du sicher, dass du diesen Kurs verlassen möchtest? Du kannst später erneut eine Anfrage stellen, aber der Kursleiter muss dich dann wieder bestätigen."
   },
   "Packages": {
     "title": "Kurspakete",
@@ -651,6 +653,17 @@
     "uploadingImage": "Wird hochgeladen...",
     "removeImage": "Entfernen",
     "imageUploadFailed": "Der Bild-Upload ist fehlgeschlagen.",
-    "editSaveFailed": "Die Änderungen konnten nicht gespeichert werden."
+    "editSaveFailed": "Die Änderungen konnten nicht gespeichert werden.",
+    "loadCourseFailed": "Kursdetails konnten nicht geladen werden.",
+    "syncTitle": "📅 Mit dem Kalender deines Handys synchronisieren",
+    "syncAlwaysHint": "Alle deine Kurstermine (und die Kurse, denen du selbst beigetreten bist) erscheinen automatisch in deiner normalen Kalender-App - du musst sie nie von Hand eintragen.",
+    "syncOpenToggle": "Zeig mir wie",
+    "syncExplainTitle": "So geht's",
+    "syncExplainBody": "Öffne den Link unten auf deinem Handy - Velvetine wird dann als eigener Kalender in deiner normalen Kalender-App (z. B. Apple Kalender oder Google Kalender) hinzugefügt. Alles, was du in Velvetine einträgst, erscheint dann dort automatisch.",
+    "syncFetchingLink": "Link wird abgerufen...",
+    "syncOpenInPhoneApp": "In Kalender-App öffnen",
+    "syncCopyButton": "Link kopieren",
+    "syncCopiedLabel": "Kopiert!",
+    "syncGoogleOutlookHint": "Nutzt du Google Kalender oder Outlook am Computer? Füge den kopierten Link dort stattdessen unter \"Kalender über URL hinzufügen\" ein."
   }
 }

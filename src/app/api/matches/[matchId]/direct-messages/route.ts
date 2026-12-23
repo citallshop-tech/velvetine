@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUserId } from "@/lib/auth";
 import { sendPushToUser } from "@/lib/push";
+import { sendNewMessageEmail } from "@/lib/email";
 
 // NY 2026-12-03 (på Christoffers begäran) - privata 1-mot-1-meddelanden
 // INOM en kurs, separat från gruppchatten (t.ex. en fråga man inte vill
@@ -110,6 +111,24 @@ export async function POST(
     body: content ? content.slice(0, 100) : "📷 Skickade en bild",
     url: `/matches/${courseId}`,
   });
+
+  // TILLAGD 2026-12-23 (hittad via test: sendNewMessageEmail fanns
+  // redan skriven i lib/email.ts men anropades aldrig någonstans - en
+  // deltagare som inte har appen/push och inte aktivt kollar sidan
+  // skulle aldrig få reda på ett privat meddelande. Push kräver iPhone-
+  // appen (står på dashboarden), så mejl är den enda aviseringen de
+  // flesta webbläsar-användare faktiskt kan få.
+  const recipient = await prisma.user.findUnique({
+    where: { id: recipientId },
+    select: { email: true },
+  });
+  if (recipient?.email) {
+    void sendNewMessageEmail(
+      recipient.email,
+      sender?.displayName ?? "Någon",
+      `https://www.velvetine.app/matches/${courseId}`
+    ).catch((err) => console.error("[sendNewMessageEmail] misslyckades:", err));
+  }
 
   return NextResponse.json({
     message: {

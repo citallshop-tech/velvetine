@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { ChatThread } from "@/components/ChatThread";
 import { DirectMessagePanel } from "@/components/DirectMessagePanel";
@@ -44,7 +45,26 @@ export function CourseDetailClient({
   initialMessages: Message[];
 }) {
   const t = useTranslations("Chat");
+  const c = useTranslations("Course");
+  const router = useRouter();
   const [dm, setDm] = useState<{ userId: string; name: string } | null>(null);
+  const [leaving, setLeaving] = useState(false);
+
+  // TILLAGD 2026-12-23 (hittad via test: EnrollmentStatus.CANCELED fanns
+  // redan i databasen "för deltagaren lämnade kursen själv", men ingen
+  // knapp eller route satte den någonsin - bara kursledaren kunde kasta
+  // ut, deltagaren kunde inte lämna själv.)
+  async function leaveCourse() {
+    if (leaving) return;
+    if (!window.confirm(c("leaveConfirm"))) return;
+    setLeaving(true);
+    const res = await fetch(`/api/courses/${courseId}/enroll`, { method: "DELETE" });
+    if (res.ok) {
+      router.push(`/courses/${courseId}`);
+    } else {
+      setLeaving(false);
+    }
+  }
 
   return (
     <>
@@ -75,13 +95,21 @@ export function CourseDetailClient({
           att nå kursledaren privat. Nu finns en egen, alltid synlig
           knapp för det, oavsett om någon redan skrivit något.) */}
       {!isInstructor && (
-        <div className="max-w-md mx-auto w-full px-4 pb-2">
+        <div className="max-w-md mx-auto w-full px-4 pb-2 flex items-center gap-2">
           <button
             type="button"
             onClick={() => setDm({ userId: instructorId, name: instructorName })}
             className="text-xs text-gold hover:text-gold-bright border border-gold/40 rounded-sm px-3 py-1.5"
           >
             {t("messageInstructor", { name: instructorName })}
+          </button>
+          <button
+            type="button"
+            onClick={leaveCourse}
+            disabled={leaving}
+            className="text-xs text-ivory-muted hover:text-wine border border-border rounded-sm px-3 py-1.5 disabled:opacity-50"
+          >
+            {c("leaveCourse")}
           </button>
         </div>
       )}

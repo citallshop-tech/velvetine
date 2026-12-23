@@ -469,7 +469,9 @@
     "locationOnline": "🌐 Online / digitalt",
     "locationPhysical": "📍 {city}",
     "locationAddressLabel": "Plats",
-    "locationAddressHint": "Visas bara för godkända deltagare."
+    "locationAddressHint": "Visas bara för godkända deltagare.",
+    "leaveCourse": "Lämna kursen",
+    "leaveConfirm": "Är du säker på att du vill lämna kursen? Du kan ansöka om att gå med igen senare, men kursledaren måste godkänna dig på nytt."
   },
   "Packages": {
     "title": "Kurspaket",
@@ -651,6 +653,17 @@
     "uploadingImage": "Laddar upp...",
     "removeImage": "Ta bort",
     "imageUploadFailed": "Bilduppladdningen misslyckades.",
-    "editSaveFailed": "Kunde inte spara ändringarna."
+    "editSaveFailed": "Kunde inte spara ändringarna.",
+    "loadCourseFailed": "Kunde inte ladda kursinformationen.",
+    "syncTitle": "📅 Synka med din telefons kalender",
+    "syncAlwaysHint": "Alla dina kurstillfällen (och de kurser du själv gått med i) dyker automatiskt upp i din vanliga kalender-app - du behöver aldrig lägga in dem för hand.",
+    "syncOpenToggle": "Visa hur",
+    "syncExplainTitle": "Så gör du",
+    "syncExplainBody": "Öppna länken nedan på din telefon så läggs Velvetine till som en egen kalender i din vanliga kalender-app (t.ex. Apple Kalender eller Google Kalender). Allt du lägger till i Velvetine dyker sedan upp där automatiskt.",
+    "syncFetchingLink": "Hämtar länk...",
+    "syncOpenInPhoneApp": "Öppna i kalender-appen",
+    "syncCopyButton": "Kopiera länk",
+    "syncCopiedLabel": "Kopierad!",
+    "syncGoogleOutlookHint": "Använder du Google Kalender eller Outlook på datorn? Klistra in den kopierade länken under \"Lägg till kalender via URL\" där istället."
   }
 }

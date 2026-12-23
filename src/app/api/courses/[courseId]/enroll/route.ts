@@ -88,3 +88,35 @@ async function notifyNewRequest(instructorId: string, courseId: string, courseTi
     url: `/matches/${courseId}`,
   });
 }
+
+// TILLAGD 2026-12-23 (hittad via test: EnrollmentStatus hade redan ett
+// CANCELED-värde med kommentaren "deltagaren lämnade kursen själv", och
+// POST ovan hanterar redan fallet att skicka en NY förfrågan efter ett
+// CANCELED-läge - men ingenting satte faktiskt CANCELED någonsin. En
+// deltagare som ångrade sig hade alltså ingen egen väg ut, bara
+// kursledarens "Kasta ut". Den här DELETE-rutten är motsvarigheten åt
+// andra hållet: deltagaren lämnar själv.
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ courseId: string }> }
+) {
+  const userId = await getSessionUserId();
+  if (!userId) {
+    return NextResponse.json({ error: "Inte inloggad." }, { status: 401 });
+  }
+
+  const { courseId } = await params;
+  const existing = await prisma.enrollment.findUnique({
+    where: { courseId_userId: { courseId, userId } },
+  });
+  if (!existing || (existing.status !== "ACTIVE" && existing.status !== "PENDING")) {
+    return NextResponse.json({ error: "Du är inte med i den här kursen." }, { status: 400 });
+  }
+
+  await prisma.enrollment.update({
+    where: { id: existing.id },
+    data: { status: "CANCELED", decidedAt: new Date() },
+  });
+
+  return NextResponse.json({ ok: true });
+}
