@@ -464,7 +464,12 @@
     "reviewSaveFailed": "The review couldn't be saved.",
     "hideReview": "Hide",
     "showReview": "Show",
-    "hiddenBadge": "Hidden from visitors"
+    "hiddenBadge": "Hidden from visitors",
+    "category": "📂 {category}",
+    "locationOnline": "🌐 Online / remote",
+    "locationPhysical": "📍 {city}",
+    "locationAddressLabel": "Location",
+    "locationAddressHint": "Only shown to approved participants."
   },
   "Packages": {
     "title": "Course packages",
@@ -516,7 +521,19 @@
     "languageLabel": "Language the course is held in",
     "languageOther": "Other language",
     "languageOtherPlaceholder": "Type the language",
-    "languageHint": "Important so a participant knows the course language before joining."
+    "languageHint": "Important so a participant knows the course language before joining.",
+    "catFitness": "Fitness & health",
+    "catDance": "Dance",
+    "catMusic": "Music",
+    "catArtCraft": "Art & crafts",
+    "catCooking": "Cooking & baking",
+    "catLanguages": "Languages",
+    "catPersonalDev": "Personal development",
+    "catKidsFamily": "Kids & family",
+    "catTechIt": "Tech & IT",
+    "catBusiness": "Business & career",
+    "categoryOther": "Other category",
+    "categoryOtherPlaceholder": "Type the category"
   },
   "Likes": {
     "title": "Who likes you",

@@ -464,7 +464,12 @@
     "reviewSaveFailed": "Recensionen kunde inte sparas.",
     "hideReview": "Dölj",
     "showReview": "Visa",
-    "hiddenBadge": "Dold för besökare"
+    "hiddenBadge": "Dold för besökare",
+    "category": "📂 {category}",
+    "locationOnline": "🌐 Online / digitalt",
+    "locationPhysical": "📍 {city}",
+    "locationAddressLabel": "Plats",
+    "locationAddressHint": "Visas bara för godkända deltagare."
   },
   "Packages": {
     "title": "Kurspaket",
@@ -516,7 +521,19 @@
     "languageLabel": "Språk kursen hålls på",
     "languageOther": "Annat språk",
     "languageOtherPlaceholder": "Skriv språket",
-    "languageHint": "Viktigt så en deltagare vet vilket språk kursen hålls på innan de går med."
+    "languageHint": "Viktigt så en deltagare vet vilket språk kursen hålls på innan de går med.",
+    "catFitness": "Träning & hälsa",
+    "catDance": "Dans",
+    "catMusic": "Musik",
+    "catArtCraft": "Konst & hantverk",
+    "catCooking": "Matlagning & bakning",
+    "catLanguages": "Språk",
+    "catPersonalDev": "Personlig utveckling",
+    "catKidsFamily": "Barn & familj",
+    "catTechIt": "Teknik & IT",
+    "catBusiness": "Affärer & karriär",
+    "categoryOther": "Annan kategori",
+    "categoryOtherPlaceholder": "Skriv kategorin"
   },
   "Likes": {
     "title": "Vem gillar dig",

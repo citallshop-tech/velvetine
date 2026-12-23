@@ -464,7 +464,12 @@
     "reviewSaveFailed": "No se pudo guardar la reseña.",
     "hideReview": "Ocultar",
     "showReview": "Mostrar",
-    "hiddenBadge": "Oculta para los visitantes"
+    "hiddenBadge": "Oculta para los visitantes",
+    "category": "📂 {category}",
+    "locationOnline": "🌐 En línea / remoto",
+    "locationPhysical": "📍 {city}",
+    "locationAddressLabel": "Ubicación",
+    "locationAddressHint": "Solo se muestra a los participantes aprobados."
   },
   "Packages": {
     "title": "Paquetes de cursos",
@@ -516,7 +521,19 @@
     "languageLabel": "Idioma del curso",
     "languageOther": "Otro idioma",
     "languageOtherPlaceholder": "Escribe el idioma",
-    "languageHint": "Importante para que un participante sepa el idioma antes de unirse."
+    "languageHint": "Importante para que un participante sepa el idioma antes de unirse.",
+    "catFitness": "Fitness y salud",
+    "catDance": "Baile",
+    "catMusic": "Música",
+    "catArtCraft": "Arte y manualidades",
+    "catCooking": "Cocina y repostería",
+    "catLanguages": "Idiomas",
+    "catPersonalDev": "Desarrollo personal",
+    "catKidsFamily": "Niños y familia",
+    "catTechIt": "Tecnología e informática",
+    "catBusiness": "Negocios y carrera",
+    "categoryOther": "Otra categoría",
+    "categoryOtherPlaceholder": "Escribe la categoría"
   },
   "Likes": {
     "title": "A quién le gustas",

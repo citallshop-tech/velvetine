@@ -464,7 +464,12 @@
     "reviewSaveFailed": "Die Bewertung konnte nicht gespeichert werden.",
     "hideReview": "Ausblenden",
     "showReview": "Anzeigen",
-    "hiddenBadge": "Für Besucher ausgeblendet"
+    "hiddenBadge": "Für Besucher ausgeblendet",
+    "category": "📂 {category}",
+    "locationOnline": "🌐 Online / Fernunterricht",
+    "locationPhysical": "📍 {city}",
+    "locationAddressLabel": "Ort",
+    "locationAddressHint": "Wird nur genehmigten Teilnehmern angezeigt."
   },
   "Packages": {
     "title": "Kurspakete",
@@ -516,7 +521,19 @@
     "languageLabel": "Sprache des Kurses",
     "languageOther": "Andere Sprache",
     "languageOtherPlaceholder": "Sprache eingeben",
-    "languageHint": "Wichtig, damit Teilnehmer vor dem Beitritt die Kurssprache kennen."
+    "languageHint": "Wichtig, damit Teilnehmer vor dem Beitritt die Kurssprache kennen.",
+    "catFitness": "Fitness & Gesundheit",
+    "catDance": "Tanz",
+    "catMusic": "Musik",
+    "catArtCraft": "Kunst & Handwerk",
+    "catCooking": "Kochen & Backen",
+    "catLanguages": "Sprachen",
+    "catPersonalDev": "Persönliche Entwicklung",
+    "catKidsFamily": "Kinder & Familie",
+    "catTechIt": "Technik & IT",
+    "catBusiness": "Business & Karriere",
+    "categoryOther": "Andere Kategorie",
+    "categoryOtherPlaceholder": "Kategorie eingeben"
   },
   "Likes": {
     "title": "Wer dich mag",

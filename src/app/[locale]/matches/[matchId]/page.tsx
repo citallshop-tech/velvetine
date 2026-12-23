@@ -99,6 +99,7 @@ export default async function CourseDetailPage({
   }
 
   const h = await getTranslations("Header");
+  const c = await getTranslations("Course");
 
   const me = await prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } });
 
@@ -133,6 +134,24 @@ export default async function CourseDetailPage({
         <div className="mb-4">
           <ShareCourseButton title={course.title} url={`/courses/${courseId}`} />
         </div>
+
+        {/* TILLAGD 2026-12-23 (på Christoffers begäran: "det finns inget
+            som man kan välja finns på plats och adressen eller finns
+            online ... det är inte säkert att de har sina kurser här
+            utan kanske har dem på plats") - platsen gick att sätta på
+            kursen, men den faktiska adressen visades aldrig NÅGONSTANS,
+            inte ens här i kursrummet för godkända deltagare - en
+            deltagare i en fysisk kurs hade alltså ingen aning om VAR de
+            skulle dyka upp. videoCallUrl för en ONLINE-kurs hanteras
+            redan separat (CourseVideoCall i CourseDetailClient). */}
+        {course.locationType === "PHYSICAL" && (course.locationCity || course.locationAddress) && (
+          <div className="border border-gold/40 rounded-sm bg-surface-raised p-3 mb-4">
+            <p className="text-xs text-gold mb-1">📍 {c("locationAddressLabel")}</p>
+            <p className="text-sm text-ivory">
+              {[course.locationCity, course.locationAddress].filter(Boolean).join(" - ")}
+            </p>
+          </div>
+        )}
       </div>
 
       {isInstructor && <CourseJoinCodeManager courseId={courseId} />}

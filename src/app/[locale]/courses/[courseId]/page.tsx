@@ -144,6 +144,21 @@ export default async function PublicCoursePage({
             {c("byInstructor", { name: course.instructor.displayName })}
           </p>
           <p className="text-sm text-gold mt-1">🌐 {c("language", { language: course.language })}</p>
+          <p className="text-sm text-ivory-muted mt-1">{c("category", { category: course.category })}</p>
+          {/* TILLAGD 2026-12-23 (på Christoffers begäran: "det finns
+              inget som man kan välja finns på plats och adressen eller
+              finns online ... det är inte säkert att de har sina
+              kurser här utan kanske har dem på plats") - platsen gick
+              att SÄTTA på kursen, men visades aldrig för en besökare
+              någonstans. Full adress visas fortfarande bara i
+              kursrummet för godkända deltagare (se matches/[matchId]) -
+              här syns bara stad/online, så en spekulant vet vad de
+              anmäler sig till innan de går med. */}
+          <p className="text-sm text-ivory-muted mt-1">
+            {course.locationType === "ONLINE"
+              ? c("locationOnline")
+              : c("locationPhysical", { city: course.locationCity ?? "" })}
+          </p>
           {course.priceInfo && <p className="text-sm text-gold mt-1">{course.priceInfo}</p>}
           {course.scheduleInfo && <p className="text-sm text-ivory-muted mt-1">{course.scheduleInfo}</p>}
           <ShareCourseButton title={course.title} />

@@ -3,6 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { CATEGORY_KEYS } from "@/components/CreateCourseForm";
+
+// TILLAGD 2026-12-23 (på Christoffers begäran: "vi har bara
+// ifyllningssaker inga alternativ som kategorier och språk") - samma
+// fasta språklista som CreateCourseForm.tsx, så kursledaren väljer
+// bland riktiga alternativ (plus en egen/"Annat") här också, istället
+// för att skriva fritt.
+const LANGUAGE_OPTIONS = ["Svenska", "English", "Deutsch", "Español"];
 
 interface CourseOption {
   id: string;
@@ -438,11 +446,49 @@ function CourseEditor({ courseId, onTitleChanged }: { courseId: string; onTitleC
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs text-ivory-muted">
           {tc("categoryLabel")}
-          <input value={course.category} onChange={(e) => update("category", e.target.value)} className={inputClass} />
+          <select
+            value={CATEGORY_KEYS.find((key) => tc(key) === course.category) ?? "OTHER"}
+            onChange={(e) => update("category", e.target.value === "OTHER" ? "" : tc(e.target.value as (typeof CATEGORY_KEYS)[number]))}
+            className={inputClass}
+          >
+            {CATEGORY_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {tc(key)}
+              </option>
+            ))}
+            <option value="OTHER">{tc("categoryOther")}</option>
+          </select>
+          {!CATEGORY_KEYS.some((key) => tc(key) === course.category) && (
+            <input
+              value={course.category}
+              onChange={(e) => update("category", e.target.value)}
+              placeholder={tc("categoryOtherPlaceholder")}
+              className={`${inputClass} mt-1`}
+            />
+          )}
         </label>
         <label className="text-xs text-ivory-muted">
           {tc("languageLabel")}
-          <input value={course.language} onChange={(e) => update("language", e.target.value)} className={inputClass} />
+          <select
+            value={LANGUAGE_OPTIONS.includes(course.language) ? course.language : "Annat"}
+            onChange={(e) => update("language", e.target.value === "Annat" ? "" : e.target.value)}
+            className={inputClass}
+          >
+            {LANGUAGE_OPTIONS.map((lang) => (
+              <option key={lang} value={lang}>
+                {lang}
+              </option>
+            ))}
+            <option value="Annat">{tc("languageOther")}</option>
+          </select>
+          {!LANGUAGE_OPTIONS.includes(course.language) && (
+            <input
+              value={course.language}
+              onChange={(e) => update("language", e.target.value)}
+              placeholder={tc("languageOtherPlaceholder")}
+              className={`${inputClass} mt-1`}
+            />
+          )}
         </label>
       </div>
 
@@ -555,6 +601,7 @@ function DayPanel({
   onClose: () => void;
 }) {
   const t = useTranslations("Calendar");
+  const tc = useTranslations("CreateCourse");
   const locale = useLocale();
   const [courseId, setCourseId] = useState(courses[0]?.id ?? (courses.length === 0 ? QUICK_CREATE_ID : ""));
   const [time, setTime] = useState("18:00");
@@ -570,6 +617,10 @@ function DayPanel({
   // Snabbskapa-fälten för en helt ny kurs, visas när "+ Ny kurs" är
   // valt i listan (eller alltid om man inte har någon kurs än).
   const [newTitle, setNewTitle] = useState("");
+  const [newCategory, setNewCategory] = useState<string>(CATEGORY_KEYS[0]);
+  const [newCategoryOther, setNewCategoryOther] = useState("");
+  const [newLanguage, setNewLanguage] = useState("Svenska");
+  const [newLanguageOther, setNewLanguageOther] = useState("");
   const [newPaymentInfo, setNewPaymentInfo] = useState("");
   const [newPriceInfo, setNewPriceInfo] = useState("");
   const [newLocationType, setNewLocationType] = useState<"ONLINE" | "PHYSICAL">("ONLINE");
@@ -611,6 +662,16 @@ function DayPanel({
           setSaving(false);
           return;
         }
+        if (newCategory === "OTHER" && !newCategoryOther.trim()) {
+          setError(tc("categoryOtherPlaceholder"));
+          setSaving(false);
+          return;
+        }
+        if (newLanguage === "Annat" && !newLanguageOther.trim()) {
+          setError(tc("languageOtherPlaceholder"));
+          setSaving(false);
+          return;
+        }
         if (newLocationType === "PHYSICAL" && !newLocationCity.trim()) {
           setError(t("errorNoCity"));
           setSaving(false);
@@ -622,8 +683,8 @@ function DayPanel({
           body: JSON.stringify({
             title: newTitle.trim(),
             description: newTitle.trim(),
-            category: "Övrigt",
-            language: "Svenska",
+            category: newCategory === "OTHER" ? newCategoryOther.trim() : tc(newCategory as (typeof CATEGORY_KEYS)[number]),
+            language: newLanguage === "Annat" ? newLanguageOther.trim() : newLanguage,
             locationType: newLocationType,
             locationCity: newLocationType === "PHYSICAL" ? newLocationCity.trim() : null,
             locationAddress: newLocationType === "PHYSICAL" ? newLocationAddress.trim() || null : null,
@@ -673,6 +734,10 @@ function DayPanel({
       if (res.ok) {
         setExtraDates([]);
         setNewTitle("");
+        setNewCategory(CATEGORY_KEYS[0]);
+        setNewCategoryOther("");
+        setNewLanguage("Svenska");
+        setNewLanguageOther("");
         setNewPaymentInfo("");
         setNewPriceInfo("");
         setNewLocationType("ONLINE");
@@ -765,6 +830,46 @@ function DayPanel({
                 className={inputClass}
               />
             </label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="text-xs text-ivory-muted">
+                {tc("categoryLabel")}
+                <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className={inputClass}>
+                  {CATEGORY_KEYS.map((key) => (
+                    <option key={key} value={key}>
+                      {tc(key)}
+                    </option>
+                  ))}
+                  <option value="OTHER">{tc("categoryOther")}</option>
+                </select>
+                {newCategory === "OTHER" && (
+                  <input
+                    value={newCategoryOther}
+                    onChange={(e) => setNewCategoryOther(e.target.value)}
+                    placeholder={tc("categoryOtherPlaceholder")}
+                    className={`${inputClass} mt-1`}
+                  />
+                )}
+              </label>
+              <label className="text-xs text-ivory-muted">
+                {tc("languageLabel")}
+                <select value={newLanguage} onChange={(e) => setNewLanguage(e.target.value)} className={inputClass}>
+                  {LANGUAGE_OPTIONS.map((lang) => (
+                    <option key={lang} value={lang}>
+                      {lang}
+                    </option>
+                  ))}
+                  <option value="Annat">{tc("languageOther")}</option>
+                </select>
+                {newLanguage === "Annat" && (
+                  <input
+                    value={newLanguageOther}
+                    onChange={(e) => setNewLanguageOther(e.target.value)}
+                    placeholder={tc("languageOtherPlaceholder")}
+                    className={`${inputClass} mt-1`}
+                  />
+                )}
+              </label>
+            </div>
             <label className="text-xs text-ivory-muted">
               {t("priceLabel")}
               <input

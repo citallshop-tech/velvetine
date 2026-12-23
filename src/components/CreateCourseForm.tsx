@@ -4,6 +4,26 @@ import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 
+// TILLAGD 2026-12-23 (på Christoffers begäran, efter att ha sett ett
+// fritextfält utan alternativ: "vi har bara ifyllningssaker inga
+// alternativ som kategorier och språk") - fasta kategorier att välja
+// mellan (plus en egen/"Annat") istället för att bara skriva fritt,
+// så katalogens kategorifilter inte splittras i massor av nästan
+// identiska fritextvarianter. Samma lista återanvänds i
+// InstructorCalendar.tsx (CourseEditor + snabbskapa).
+export const CATEGORY_KEYS = [
+  "catFitness",
+  "catDance",
+  "catMusic",
+  "catArtCraft",
+  "catCooking",
+  "catLanguages",
+  "catPersonalDev",
+  "catKidsFamily",
+  "catTechIt",
+  "catBusiness",
+] as const;
+
 // NY 2026-12-03 (se claude/velvetine-status.md) - formuläret en
 // kursledare fyller i för att skapa en kurs. Enkel fritext för
 // pris/betalning/schema - vi hanterar aldrig själva betalningen mellan
@@ -13,7 +33,8 @@ export function CreateCourseForm() {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState<string>(CATEGORY_KEYS[0]);
+  const [categoryOther, setCategoryOther] = useState("");
   const [language, setLanguage] = useState("Svenska");
   const [languageOther, setLanguageOther] = useState("");
   const [locationType, setLocationType] = useState<"ONLINE" | "PHYSICAL">("ONLINE");
@@ -22,7 +43,6 @@ export function CreateCourseForm() {
   const [paymentInfo, setPaymentInfo] = useState("");
   const [priceInfo, setPriceInfo] = useState("");
   const [scheduleInfo, setScheduleInfo] = useState("");
-  const [videoCallUrl, setVideoCallUrl] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,7 +55,7 @@ export function CreateCourseForm() {
       body: JSON.stringify({
         title,
         description,
-        category,
+        category: category === "OTHER" ? categoryOther : t(category as (typeof CATEGORY_KEYS)[number]),
         language: language === "Annat" ? languageOther : language,
         locationType,
         locationCity: locationCity || undefined,
@@ -43,7 +63,6 @@ export function CreateCourseForm() {
         paymentInfo,
         priceInfo: priceInfo || undefined,
         scheduleInfo: scheduleInfo || undefined,
-        videoCallUrl: videoCallUrl || undefined,
         publish,
       }),
     });
@@ -77,12 +96,22 @@ export function CreateCourseForm() {
       </div>
       <div>
         <label className="block text-sm text-ivory-muted mb-1">{t("categoryLabel")}</label>
-        <input
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          placeholder={t("categoryPlaceholder")}
-          className={inputClass}
-        />
+        <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
+          {CATEGORY_KEYS.map((key) => (
+            <option key={key} value={key}>
+              {t(key)}
+            </option>
+          ))}
+          <option value="OTHER">{t("categoryOther")}</option>
+        </select>
+        {category === "OTHER" && (
+          <input
+            value={categoryOther}
+            onChange={(e) => setCategoryOther(e.target.value)}
+            placeholder={t("categoryOtherPlaceholder")}
+            className={`${inputClass} mt-2`}
+          />
+        )}
       </div>
       <div>
         <label className="block text-sm text-ivory-muted mb-1">{t("languageLabel")}</label>
@@ -177,21 +206,6 @@ export function CreateCourseForm() {
           className={inputClass}
         />
       </div>
-      <div>
-        <label className="block text-sm text-ivory-muted mb-1">{t("videoCallUrlLabel")}</label>
-        <input
-          type="url"
-          value={videoCallUrl}
-          onChange={(e) => setVideoCallUrl(e.target.value)}
-          placeholder={t("videoCallUrlPlaceholder")}
-          className={inputClass}
-        />
-        <p className="text-xs text-ivory-muted mt-1">{t("videoCallUrlHint")}</p>
-      </div>
-
-      <p className="text-xs text-ivory-muted border border-border rounded-sm p-3">
-        {t("imagesNotice")}
-      </p>
 
       {error && <p className="text-sm text-ivory-muted">{error}</p>}
 
