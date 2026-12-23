@@ -620,6 +620,19 @@
     "errorNoCourse": "Wähle einen Kurs.",
     "errorCreateCourseFailed": "Der Kurs konnte nicht erstellt werden.",
     "errorCreateFailed": "Konnte nicht erstellt werden.",
-    "loading": "Wird geladen..."
+    "loading": "Wird geladen...",
+    "editCourseSection": "Kursinfo bearbeiten",
+    "editCourseHint": "Ändere Titel, Beschreibung, Bilder, Preis und alles andere, ohne den Kalender zu verlassen.",
+    "loadingCourseInfo": "Kursinfo wird geladen...",
+    "savingCourse": "Wird gespeichert...",
+    "saveCourse": "Kursinfo speichern",
+    "courseSaved": "Gespeichert ✓",
+    "imagesLabel": "Bilder",
+    "imagesMaxHint": "{count}/8 Bilder - für alle Kurssuchenden sichtbar",
+    "addImage": "+ Bild hinzufügen",
+    "uploadingImage": "Wird hochgeladen...",
+    "removeImage": "Entfernen",
+    "imageUploadFailed": "Der Bild-Upload ist fehlgeschlagen.",
+    "editSaveFailed": "Die Änderungen konnten nicht gespeichert werden."
   }
 }

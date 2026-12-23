@@ -620,6 +620,19 @@
     "errorNoCourse": "Selecciona un curso.",
     "errorCreateCourseFailed": "No se pudo crear el curso.",
     "errorCreateFailed": "No se pudo crear.",
-    "loading": "Cargando..."
+    "loading": "Cargando...",
+    "editCourseSection": "Editar información del curso",
+    "editCourseHint": "Cambia el título, la descripción, las imágenes, el precio y todo lo demás sin salir del calendario.",
+    "loadingCourseInfo": "Cargando información del curso...",
+    "savingCourse": "Guardando...",
+    "saveCourse": "Guardar información del curso",
+    "courseSaved": "Guardado ✓",
+    "imagesLabel": "Imágenes",
+    "imagesMaxHint": "{count}/8 imágenes - visibles para todos los que buscan cursos",
+    "addImage": "+ Añadir imagen",
+    "uploadingImage": "Subiendo...",
+    "removeImage": "Quitar",
+    "imageUploadFailed": "No se pudo subir la imagen.",
+    "editSaveFailed": "No se pudieron guardar los cambios."
   }
 }

@@ -229,6 +229,9 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
             courses={courses}
             sessions={sessionsByDate.get(toDateKey(selectedDate)) ?? []}
             onCourseCreated={(c) => setCourses((prev) => [...prev, c])}
+            onCourseUpdated={(courseId, title) =>
+              setCourses((prev) => prev.map((c) => (c.id === courseId ? { ...c, title } : c)))
+            }
             onChanged={() => loadMonth(monthCursor)}
             onClose={() => setSelectedDate(null)}
           />
@@ -244,11 +247,302 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
 
 const QUICK_CREATE_ID = "__new__";
 
+interface CourseDetails {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  language: string;
+  locationType: "ONLINE" | "PHYSICAL";
+  locationCity: string | null;
+  locationAddress: string | null;
+  maxParticipants: number | null;
+  paymentInfo: string;
+  priceInfo: string | null;
+  scheduleInfo: string | null;
+  videoCallUrl: string | null;
+}
+
+interface CourseImageRow {
+  id: string;
+  url: string;
+  order: number;
+}
+
+// NY 2026-12-23 (på Christoffers begäran: "det är ju här all kurs
+// information ska finnas och som ska hamna överallt ... du ska kunna
+// infoga bilder och allt annat i denna platsen och skapa all info
+// här") - fristående redigerare för en kurs HELA innehåll (titel,
+// beskrivning, kategori, språk, plats, pris, betalning, schema,
+// videolänk och bilder), inbäddad direkt i kalenderns dag-panel. Man
+// ska aldrig behöva lämna kalendern för att bygga klart en kurs.
+function CourseEditor({ courseId, onTitleChanged }: { courseId: string; onTitleChanged: (title: string) => void }) {
+  const t = useTranslations("Calendar");
+  const tc = useTranslations("CreateCourse");
+  const [loading, setLoading] = useState(true);
+  const [course, setCourse] = useState<CourseDetails | null>(null);
+  const [images, setImages] = useState<CourseImageRow[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setSaved(false);
+    setError(null);
+    Promise.all([
+      fetch(`/api/courses/${courseId}`).then((r) => (r.ok ? r.json() : null)),
+      fetch(`/api/courses/${courseId}/images`).then((r) => (r.ok ? r.json() : null)),
+    ]).then(([courseData, imagesData]) => {
+      if (cancelled) return;
+      if (courseData?.course) setCourse(courseData.course);
+      if (imagesData?.images) setImages(imagesData.images);
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId]);
+
+  function update<K extends keyof CourseDetails>(key: K, value: CourseDetails[K]) {
+    setCourse((prev) => (prev ? { ...prev, [key]: value } : prev));
+    setSaved(false);
+  }
+
+  async function handleSave() {
+    if (!course) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/courses/${courseId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: course.title,
+          description: course.description,
+          category: course.category,
+          language: course.language,
+          locationType: course.locationType,
+          locationCity: course.locationCity,
+          locationAddress: course.locationAddress,
+          maxParticipants: course.maxParticipants,
+          paymentInfo: course.paymentInfo,
+          priceInfo: course.priceInfo,
+          scheduleInfo: course.scheduleInfo,
+          videoCallUrl: course.videoCallUrl,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok) {
+        setSaved(true);
+        onTitleChanged(course.title);
+      } else {
+        setError(data?.error ?? t("editSaveFailed"));
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleUpload(file: File) {
+    setUploading(true);
+    setError(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch(`/api/courses/${courseId}/images`, { method: "POST", body: formData });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.image) {
+        setImages((prev) => [...prev, data.image]);
+      } else {
+        setError(data?.error ?? t("imageUploadFailed"));
+      }
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleRemoveImage(imageId: string) {
+    setImages((prev) => prev.filter((img) => img.id !== imageId));
+    await fetch(`/api/courses/${courseId}/images/${imageId}`, { method: "DELETE" });
+  }
+
+  const inputClass =
+    "w-full bg-surface border border-border rounded-sm px-3 py-2 text-ivory text-sm focus:outline-none focus:border-gold";
+
+  if (loading) {
+    return <p className="text-xs text-ivory-muted">{t("loadingCourseInfo")}</p>;
+  }
+  if (!course) {
+    return null;
+  }
+
+  return (
+    <div className="border border-border rounded-sm bg-surface-raised p-3 flex flex-col gap-2">
+      <p className="text-sm text-gold">{t("editCourseSection")}</p>
+      <p className="text-xs text-ivory-muted mb-1">{t("editCourseHint")}</p>
+
+      <label className="text-xs text-ivory-muted">
+        {tc("titleLabel")}
+        <input value={course.title} onChange={(e) => update("title", e.target.value)} className={inputClass} />
+      </label>
+
+      <label className="text-xs text-ivory-muted">
+        {t("imagesLabel")}
+        <span className="block text-[10px] text-ivory-muted/70 mb-1">{t("imagesMaxHint", { count: images.length })}</span>
+      </label>
+      <div className="flex flex-wrap gap-2">
+        {images.map((img) => (
+          <div key={img.id} className="relative w-16 h-16 shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={img.url} alt="" className="w-16 h-16 object-cover rounded-sm border border-border" />
+            <button
+              onClick={() => handleRemoveImage(img.id)}
+              className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-wine text-ivory text-[10px] leading-4 text-center"
+              title={t("removeImage")}
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        {images.length < 8 && (
+          <label className="w-16 h-16 shrink-0 border border-dashed border-border rounded-sm flex items-center justify-center text-ivory-muted hover:border-gold hover:text-gold cursor-pointer text-[10px] text-center">
+            {uploading ? t("uploadingImage") : t("addImage")}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              disabled={uploading}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleUpload(file);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        )}
+      </div>
+
+      <label className="text-xs text-ivory-muted">
+        {tc("descriptionLabel")}
+        <textarea
+          value={course.description}
+          onChange={(e) => update("description", e.target.value)}
+          rows={3}
+          className={inputClass}
+        />
+      </label>
+
+      <div className="grid grid-cols-2 gap-2">
+        <label className="text-xs text-ivory-muted">
+          {tc("categoryLabel")}
+          <input value={course.category} onChange={(e) => update("category", e.target.value)} className={inputClass} />
+        </label>
+        <label className="text-xs text-ivory-muted">
+          {tc("languageLabel")}
+          <input value={course.language} onChange={(e) => update("language", e.target.value)} className={inputClass} />
+        </label>
+      </div>
+
+      <label className="text-xs text-ivory-muted">
+        {tc("locationTypeLabel")}
+        <select
+          value={course.locationType}
+          onChange={(e) => update("locationType", e.target.value as "ONLINE" | "PHYSICAL")}
+          className={inputClass}
+        >
+          <option value="ONLINE">{tc("online")}</option>
+          <option value="PHYSICAL">{tc("physical")}</option>
+        </select>
+      </label>
+      {course.locationType === "PHYSICAL" && (
+        <>
+          <label className="text-xs text-ivory-muted">
+            {tc("cityLabel")}
+            <input value={course.locationCity ?? ""} onChange={(e) => update("locationCity", e.target.value)} className={inputClass} />
+          </label>
+          <label className="text-xs text-ivory-muted">
+            {t("addressLabel")}
+            <input
+              value={course.locationAddress ?? ""}
+              onChange={(e) => update("locationAddress", e.target.value)}
+              className={inputClass}
+            />
+          </label>
+        </>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        <label className="text-xs text-ivory-muted">
+          {tc("maxParticipantsLabel")}
+          <input
+            type="number"
+            min={1}
+            value={course.maxParticipants ?? ""}
+            onChange={(e) => update("maxParticipants", e.target.value ? Number(e.target.value) : null)}
+            className={inputClass}
+          />
+        </label>
+        <label className="text-xs text-ivory-muted">
+          {tc("priceInfoLabel")}
+          <input
+            value={course.priceInfo ?? ""}
+            onChange={(e) => update("priceInfo", e.target.value)}
+            className={inputClass}
+          />
+        </label>
+      </div>
+
+      <label className="text-xs text-ivory-muted">
+        {tc("paymentInfoLabel")}
+        <textarea
+          value={course.paymentInfo}
+          onChange={(e) => update("paymentInfo", e.target.value)}
+          rows={2}
+          className={inputClass}
+        />
+      </label>
+
+      <label className="text-xs text-ivory-muted">
+        {tc("scheduleInfoLabel")}
+        <textarea
+          value={course.scheduleInfo ?? ""}
+          onChange={(e) => update("scheduleInfo", e.target.value)}
+          rows={2}
+          className={inputClass}
+        />
+      </label>
+
+      <label className="text-xs text-ivory-muted">
+        {tc("videoCallUrlLabel")}
+        <input
+          type="url"
+          value={course.videoCallUrl ?? ""}
+          onChange={(e) => update("videoCallUrl", e.target.value)}
+          className={inputClass}
+        />
+      </label>
+
+      <button
+        onClick={handleSave}
+        disabled={saving}
+        className="px-3 py-2 rounded-sm border border-gold text-gold hover:bg-gold/10 disabled:opacity-50 transition-colors text-sm"
+      >
+        {saving ? t("savingCourse") : saved ? t("courseSaved") : t("saveCourse")}
+      </button>
+      {error && <p className="text-xs text-wine">{error}</p>}
+    </div>
+  );
+}
+
 function DayPanel({
   date,
   courses,
   sessions,
   onCourseCreated,
+  onCourseUpdated,
   onChanged,
   onClose,
 }: {
@@ -256,6 +550,7 @@ function DayPanel({
   courses: CourseOption[];
   sessions: SessionRow[];
   onCourseCreated: (course: CourseOption) => void;
+  onCourseUpdated: (courseId: string, title: string) => void;
   onChanged: () => void;
   onClose: () => void;
 }) {
@@ -443,6 +738,20 @@ function DayPanel({
             <option value={QUICK_CREATE_ID}>{t("newCourseOption")}</option>
           </select>
         </label>
+
+        {/* TILLAGD 2026-12-23 (på Christoffers begäran: "det är ju här
+            all kurs information ska finnas ... du ska kunna infoga
+            bilder och allt annat i denna platsen") - när en befintlig
+            kurs är vald visas hela kursens redigerare (titel,
+            beskrivning, bilder, pris osv) direkt här, så man aldrig
+            behöver lämna kalendern för att bygga klart en kurs. */}
+        {!isQuickCreate && courseId && (
+          <CourseEditor
+            key={courseId}
+            courseId={courseId}
+            onTitleChanged={(title) => onCourseUpdated(courseId, title)}
+          />
+        )}
 
         {isQuickCreate && (
           <div className="flex flex-col gap-2 bg-surface-raised border border-border rounded-sm p-3">

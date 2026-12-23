@@ -620,6 +620,19 @@
     "errorNoCourse": "Select a course.",
     "errorCreateCourseFailed": "Could not create the course.",
     "errorCreateFailed": "Could not create.",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "editCourseSection": "Edit course info",
+    "editCourseHint": "Change the title, description, images, price and everything else without leaving the calendar.",
+    "loadingCourseInfo": "Loading course info...",
+    "savingCourse": "Saving...",
+    "saveCourse": "Save course info",
+    "courseSaved": "Saved ✓",
+    "imagesLabel": "Images",
+    "imagesMaxHint": "{count}/8 images - shown to everyone browsing courses",
+    "addImage": "+ Add image",
+    "uploadingImage": "Uploading...",
+    "removeImage": "Remove",
+    "imageUploadFailed": "Image upload failed.",
+    "editSaveFailed": "Could not save the changes."
   }
 }

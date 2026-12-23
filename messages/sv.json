@@ -620,6 +620,19 @@
     "errorNoCourse": "Välj en kurs.",
     "errorCreateCourseFailed": "Kunde inte skapa kursen.",
     "errorCreateFailed": "Kunde inte skapa.",
-    "loading": "Laddar..."
+    "loading": "Laddar...",
+    "editCourseSection": "Redigera kursinformation",
+    "editCourseHint": "Ändra titel, beskrivning, bilder, pris och allt annat utan att lämna kalendern.",
+    "loadingCourseInfo": "Laddar kursinformation...",
+    "savingCourse": "Sparar...",
+    "saveCourse": "Spara kursinformation",
+    "courseSaved": "Sparat ✓",
+    "imagesLabel": "Bilder",
+    "imagesMaxHint": "{count}/8 bilder - visas för alla som letar kurser",
+    "addImage": "+ Lägg till bild",
+    "uploadingImage": "Laddar upp...",
+    "removeImage": "Ta bort",
+    "imageUploadFailed": "Bilduppladdningen misslyckades.",
+    "editSaveFailed": "Kunde inte spara ändringarna."
   }
 }
