@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "@/i18n/navigation";
 
 interface CourseOption {
   id: string;
@@ -138,7 +139,7 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-1">
+        <div className="grid grid-cols-7 gap-1.5">
           {gridDays.map((d) => {
             const key = toDateKey(d);
             const daySessions = sessionsByDate.get(key) ?? [];
@@ -146,27 +147,44 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
             const isSelected = selectedDate && toDateKey(selectedDate) === key;
             const isPast = d < new Date(new Date().setHours(0, 0, 0, 0));
             return (
-              <button
+              <div
                 key={key}
-                onClick={() => setSelectedDate(d)}
-                className={`aspect-square border rounded-sm p-1 text-left flex flex-col gap-0.5 transition-colors ${
+                className={`min-h-[6rem] border rounded-sm p-1.5 text-left flex flex-col gap-1 transition-colors ${
                   isSelected ? "border-gold bg-surface-raised" : "border-border bg-surface hover:border-gold/50"
-                } ${!inMonth ? "opacity-30" : ""} ${isPast ? "opacity-50" : ""}`}
+                } ${!inMonth ? "opacity-30" : ""} ${isPast ? "opacity-60" : ""}`}
               >
-                <span className="text-xs text-ivory">{d.getDate()}</span>
+                <button onClick={() => setSelectedDate(d)} className="text-xs text-ivory self-start hover:text-gold">
+                  {d.getDate()}
+                </button>
                 {daySessions.length > 0 && (
-                  <div className="flex flex-col gap-0.5 overflow-hidden">
-                    {daySessions.slice(0, 2).map((s) => (
-                      <span key={s.id} className="text-[10px] text-gold truncate">
-                        {s.spotsLeft !== null ? `${s.spotsLeft}/${s.capacity}` : "•"} {s.courseTitle}
-                      </span>
+                  <div className="flex flex-col gap-1 overflow-hidden">
+                    {daySessions.slice(0, 3).map((s) => (
+                      <Link
+                        key={s.id}
+                        href={`/matches/${s.courseId}`}
+                        className="text-[11px] leading-tight text-gold hover:text-gold-bright truncate block"
+                        title={s.courseTitle}
+                      >
+                        {s.courseTitle}
+                        {s.spotsLeft !== null && (
+                          <span className="text-ivory-muted"> · {s.spotsLeft}/{s.capacity}</span>
+                        )}
+                      </Link>
                     ))}
-                    {daySessions.length > 2 && (
-                      <span className="text-[10px] text-ivory-muted">+{daySessions.length - 2} till</span>
+                    {daySessions.length > 3 && (
+                      <button onClick={() => setSelectedDate(d)} className="text-[10px] text-ivory-muted hover:text-gold text-left">
+                        +{daySessions.length - 3} till
+                      </button>
                     )}
                   </div>
                 )}
-              </button>
+                <button
+                  onClick={() => setSelectedDate(d)}
+                  className="text-[10px] text-ivory-muted hover:text-gold mt-auto text-left"
+                >
+                  + Lägg till
+                </button>
+              </div>
             );
           })}
         </div>
@@ -213,6 +231,9 @@ function DayPanel({
   const [courseId, setCourseId] = useState(courses[0]?.id ?? (courses.length === 0 ? QUICK_CREATE_ID : ""));
   const [time, setTime] = useState("18:00");
   const [capacity, setCapacity] = useState("");
+  const [publicNote, setPublicNote] = useState("");
+  const [participantNote, setParticipantNote] = useState("");
+  const [instructorNote, setInstructorNote] = useState("");
   const [extraDates, setExtraDates] = useState<string[]>([]);
   const [newExtraDate, setNewExtraDate] = useState("");
   const [saving, setSaving] = useState(false);
@@ -305,6 +326,9 @@ function DayPanel({
         body: JSON.stringify({
           dates: allDates,
           capacity: capacity ? Number(capacity) : null,
+          publicNote: publicNote || undefined,
+          participantNote: participantNote || undefined,
+          instructorNote: instructorNote || undefined,
         }),
       });
       const data = await res.json().catch(() => null);
@@ -313,6 +337,9 @@ function DayPanel({
         setNewTitle("");
         setNewPaymentInfo("");
         setNewPriceInfo("");
+        setPublicNote("");
+        setParticipantNote("");
+        setInstructorNote("");
         onChanged();
       } else {
         setError(data?.error ?? "Kunde inte skapa.");
@@ -337,12 +364,17 @@ function DayPanel({
       </div>
 
       {sessions.length > 0 && (
-        <div className="flex flex-col gap-1 border-b border-border pb-3">
+        <div className="flex flex-col gap-1.5 border-b border-border pb-3">
           {sessions.map((s) => (
-            <div key={s.id} className="text-xs text-ivory-muted">
-              <span className="text-ivory">{s.courseTitle}</span> -{" "}
-              {new Date(s.startAt).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}
-              {s.spotsLeft !== null && <span className="text-gold"> · {s.spotsLeft}/{s.capacity} lediga</span>}
+            <div key={s.id} className="text-xs text-ivory-muted flex items-center justify-between gap-2">
+              <span>
+                <span className="text-ivory">{s.courseTitle}</span> -{" "}
+                {new Date(s.startAt).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}
+                {s.spotsLeft !== null && <span className="text-gold"> · {s.spotsLeft}/{s.capacity} lediga</span>}
+              </span>
+              <Link href={`/matches/${s.courseId}`} className="text-gold hover:text-gold-bright shrink-0">
+                Öppna kurs →
+              </Link>
             </div>
           ))}
         </div>
@@ -408,6 +440,40 @@ function DayPanel({
             className={inputClass}
           />
         </label>
+
+        <div className="border-t border-border pt-2 flex flex-col gap-2">
+          <p className="text-xs text-gold">Information för det här tillfället (valfritt)</p>
+          <label className="text-xs text-ivory-muted">
+            Allmän info (syns för alla på kursens publika sida)
+            <textarea
+              value={publicNote}
+              onChange={(e) => setPublicNote(e.target.value)}
+              placeholder="T.ex. ta med egna köksknivar"
+              rows={2}
+              className={inputClass}
+            />
+          </label>
+          <label className="text-xs text-ivory-muted">
+            Till deltagarna (syns bara för godkända deltagare)
+            <textarea
+              value={participantNote}
+              onChange={(e) => setParticipantNote(e.target.value)}
+              placeholder="T.ex. den här gången gör vi X"
+              rows={2}
+              className={inputClass}
+            />
+          </label>
+          <label className="text-xs text-ivory-muted">
+            Eget minne (syns bara för dig)
+            <textarea
+              value={instructorNote}
+              onChange={(e) => setInstructorNote(e.target.value)}
+              placeholder="T.ex. handla in grejer innan"
+              rows={2}
+              className={inputClass}
+            />
+          </label>
+        </div>
 
         <div className="border-t border-border pt-2">
           <p className="text-xs text-ivory-muted mb-1">Dubblera till fler datum (valfritt)</p>

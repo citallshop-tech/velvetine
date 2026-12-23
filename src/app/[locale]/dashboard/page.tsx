@@ -15,11 +15,14 @@ import { getUnreadCourseMessagesCount, getUnreadDirectMessagesCount } from "@/li
 import { InstructorCalendar } from "@/components/InstructorCalendar";
 
 // OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - dashboard för
-// kursplattformen istället för dejting. Boost/Inkognito/Butik/Vem-gillar-
-// dig/Besökare är alla borttagna (hörde till dejting-"flex"-koncept som
-// inte längre finns i schemat - se IncognitoToggle.tsx/BoostButton.tsx,
-// som finns kvar som oanvänd, död kod eftersom filer inte kan raderas
-// den här sessionen).
+// kursplattformen istället för dejting.
+//
+// OMSKRIVEN IGEN 2026-12-23 (på Christoffers uttryckliga begäran:
+// "du ska mer eller mindre bara se en stor kalender när du loggar in
+// och under där kan du ha det andra men din arbetsyta för att skapa
+// kurserna och dela information") - kalendern är nu HUVUDYTAN, först
+// och störst på sidan. Allt annat (nivå, profil-länkar, push-notiser,
+// kontoinställningar) ligger i en mindre, lugnare sektion under.
 export default async function DashboardPage({
   params,
 }: {
@@ -90,10 +93,9 @@ export default async function DashboardPage({
         }
       />
 
-      <main className="flex flex-col xl:flex-row gap-10 items-start">
-      <div className="max-w-2xl w-full">
+      <main className="max-w-6xl">
         {user.subscriptionStatus === "PAST_DUE" && (
-          <div className="border border-gold-bright rounded-sm bg-surface-raised p-4 mb-8 flex items-center justify-between gap-4 flex-wrap">
+          <div className="border border-gold-bright rounded-sm bg-surface-raised p-4 mb-6 flex items-center justify-between gap-4 flex-wrap">
             <div>
               <p className="text-sm text-ivory">{u("paymentFailedTitle")}</p>
               <p className="text-xs text-ivory-muted mt-1">{u("paymentFailedBody")}</p>
@@ -103,66 +105,62 @@ export default async function DashboardPage({
         )}
 
         {!user.emailVerified && (
-          <div className="border border-gold rounded-sm bg-surface-raised p-4 mb-8 flex items-center justify-between gap-4 flex-wrap">
+          <div className="border border-gold rounded-sm bg-surface-raised p-4 mb-6 flex items-center justify-between gap-4 flex-wrap">
             <p className="text-sm text-ivory">{e("bannerText")}</p>
             <ResendVerificationButton />
           </div>
         )}
 
-        <h1 className="font-display text-3xl text-ivory mb-2">
+        <h1 className="font-display text-2xl text-ivory mb-1">
           {t("greeting", { name: user.displayName })}
         </h1>
-        <p className="text-ivory-muted mb-10">{user.email}</p>
+        <p className="text-ivory-muted text-sm mb-6">{user.email}</p>
 
-        <section className="border border-border rounded-sm p-6 bg-surface mb-10">
-          <h2 className="text-ivory mb-2">{t("tierSectionTitle")}</h2>
-          {user.tier ? (
-            <p className="text-gold mb-3">{pickLocalized(locale, user.tier.name, user.tier.nameEn, user.tier.nameDe, user.tier.nameEs)}</p>
-          ) : (
-            <p className="text-ivory-muted mb-3">{t("noTier")}</p>
-          )}
-          <Link href="/upgrade" className="text-sm text-gold hover:text-gold-bright">
-            {t("upgradeLink")} →
-          </Link>
+        {/* HUVUDYTAN - kalendern är nu det första och största du ser. */}
+        <section className="mb-10">
+          <InstructorCalendar
+            initialCourses={taughtCourses.map((c) => ({ id: c.id, title: c.title, pendingCount: c._count.enrollments }))}
+          />
         </section>
 
-        <section className="mb-10 flex flex-col gap-2">
-          <Link href="/profile" className="text-gold hover:text-gold-bright">
-            {t("editProfile")} →
-          </Link>
-          <Link href="/matches" className="text-gold hover:text-gold-bright">
-            {h("myCourses")} →
-          </Link>
-          <Link href="/calendar" className="text-gold hover:text-gold-bright">
-            📅 Kalender →
-          </Link>
-          <Link href="/courses/create" className="text-gold hover:text-gold-bright">
-            {t("createCourseLink")} →
-          </Link>
-          <Link href="/packages" className="text-gold hover:text-gold-bright">
-            {t("managePackagesLink")} →
-          </Link>
+        {/* Allt annat - lugnare, längre ner, mindre framträdande. */}
+        <section className="border-t border-border pt-8 flex flex-col md:flex-row gap-8 flex-wrap">
+          <div className="border border-border rounded-sm p-5 bg-surface min-w-[220px]">
+            <h2 className="text-ivory text-sm mb-2">{t("tierSectionTitle")}</h2>
+            {user.tier ? (
+              <p className="text-gold text-sm mb-2">
+                {pickLocalized(locale, user.tier.name, user.tier.nameEn, user.tier.nameDe, user.tier.nameEs)}
+              </p>
+            ) : (
+              <p className="text-ivory-muted text-sm mb-2">{t("noTier")}</p>
+            )}
+            <Link href="/upgrade" className="text-xs text-gold hover:text-gold-bright">
+              {t("upgradeLink")} →
+            </Link>
+          </div>
+
+          <div className="flex flex-col gap-1.5 text-sm min-w-[180px]">
+            <Link href="/profile" className="text-gold hover:text-gold-bright">
+              {t("editProfile")} →
+            </Link>
+            <Link href="/matches" className="text-gold hover:text-gold-bright">
+              {h("myCourses")} →
+            </Link>
+            <Link href="/packages" className="text-gold hover:text-gold-bright">
+              {t("managePackagesLink")} →
+            </Link>
+          </div>
+
+          <div className="min-w-[220px]">
+            <NotificationToggle />
+          </div>
         </section>
 
-        <NotificationToggle />
-
-        <AccountClosureSection />
+        <div className="mt-8">
+          <AccountClosureSection />
+        </div>
 
         <AppFooter />
-      </div>
-
-      {/* ÄNDRAD 2026-12-23 (på Christoffers begäran: "kalendern ska ju
-          finnas för att man ska välja dagar") - visas ALLTID, även utan
-          någon kurs än. Själva kalenderrutnätet och att kunna klicka på
-          ett datum är poängen - panelen som öppnas vägleder sedan till
-          att skapa en kurs om man inte har någon, istället för att hela
-          kalendern gömmer sig bakom det. */}
-      <div className="w-full xl:w-[32rem] shrink-0">
-        <h2 className="text-ivory mb-3">📅 Kalender</h2>
-        <InstructorCalendar
-          initialCourses={taughtCourses.map((c) => ({ id: c.id, title: c.title, pendingCount: c._count.enrollments }))}
-        />
-      </div>
       </main>
     </div>
   );

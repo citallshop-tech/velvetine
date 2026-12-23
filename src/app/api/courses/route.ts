@@ -21,13 +21,17 @@ export async function POST(request: NextRequest) {
   if (!user) {
     return NextResponse.json({ error: "Hittades inte." }, { status: 404 });
   }
-  if (!user.tierId || user.subscriptionStatus !== "ACTIVE") {
+  // ÄNDRAD 2026-12-23 - admin-kontot (Christoffers eget, för att testa
+  // plattformen) ska aldrig blockeras av abonnemangskravet. Detta var
+  // troligen anledningen till att en kurs "försvann" vid test: skapandet
+  // gav ett 403-fel som bara syntes som liten text i panelen.
+  if (!user.isAdmin && (!user.tierId || user.subscriptionStatus !== "ACTIVE")) {
     return NextResponse.json(
       { error: "Du behöver en aktiv kursledarplan för att skapa en kurs.", code: "NO_ACTIVE_TIER" },
       { status: 403 }
     );
   }
-  if (user.tier?.maxActiveCourses !== null && user.tier?.maxActiveCourses !== undefined) {
+  if (!user.isAdmin && user.tier?.maxActiveCourses !== null && user.tier?.maxActiveCourses !== undefined) {
     const activeCount = await prisma.course.count({
       where: { instructorId: userId, status: { in: ["DRAFT", "PUBLISHED"] } },
     });
