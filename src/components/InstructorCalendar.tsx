@@ -33,13 +33,12 @@ function toDateKey(d: Date) {
 // NY 2026-12-23 (på Christoffers begäran: "det borde vara lätt och
 // smidigt att de kalendern direkt på första sidan och ... man skulle
 // kunna trycka på ett datum på kalendern och skapa kursen och all info
-// direkt där och om man vill dubbla och lägga in samma på andra datum
-// så ska man kunna det och sen ser man lätt med när och vad man gör
-// direkt och hur många som har ansökt till kurserna") - en riktig,
-// klickbar månadskalender istället för bara en lista inuti varje
-// enskilt kursrum. Klick på ett datum öppnar panelen till höger där man
-// väljer kurs, tid, platser och (valfritt) fler datum att duplicera
-// till i samma veva.
+// direkt där" / "jag ska ju klicka in i kalendern") - en riktig,
+// klickbar månadskalender. Klick på ett datum öppnar panelen till höger
+// där man kan skapa HELA kursen (inte bara ett tillfälle) direkt på
+// plats, utan att lämna kalendern, om man inte redan har en kurs att
+// välja - annars väljer man en befintlig kurs + tid + platser, och kan
+// duplicera till fler datum i samma veva.
 export function InstructorCalendar({ initialCourses }: { initialCourses: CourseOption[] }) {
   const [monthCursor, setMonthCursor] = useState(() => startOfMonth(new Date()));
   const [courses, setCourses] = useState<CourseOption[]>(initialCourses);
@@ -180,12 +179,13 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
             date={selectedDate}
             courses={courses}
             sessions={sessionsByDate.get(toDateKey(selectedDate)) ?? []}
+            onCourseCreated={(c) => setCourses((prev) => [...prev, c])}
             onChanged={() => loadMonth(monthCursor)}
             onClose={() => setSelectedDate(null)}
           />
         ) : (
           <div className="border border-border rounded-sm bg-surface p-4 text-sm text-ivory-muted">
-            Klicka på ett datum för att se eller lägga till kurstillfällen.
+            Klicka på ett datum för att skapa en kurs eller lägga till ett kurstillfälle.
           </div>
         )}
       </div>
@@ -193,26 +193,42 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
   );
 }
 
+const QUICK_CREATE_ID = "__new__";
+
 function DayPanel({
   date,
   courses,
   sessions,
+  onCourseCreated,
   onChanged,
   onClose,
 }: {
   date: Date;
   courses: CourseOption[];
   sessions: SessionRow[];
+  onCourseCreated: (course: CourseOption) => void;
   onChanged: () => void;
   onClose: () => void;
 }) {
-  const [courseId, setCourseId] = useState(courses[0]?.id ?? "");
+  const [courseId, setCourseId] = useState(courses[0]?.id ?? (courses.length === 0 ? QUICK_CREATE_ID : ""));
   const [time, setTime] = useState("18:00");
   const [capacity, setCapacity] = useState("");
   const [extraDates, setExtraDates] = useState<string[]>([]);
   const [newExtraDate, setNewExtraDate] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Snabbskapa-fälten för en helt ny kurs, visas när "+ Ny kurs" är
+  // valt i listan (eller alltid om man inte har någon kurs än).
+  const [newTitle, setNewTitle] = useState("");
+  const [newPaymentInfo, setNewPaymentInfo] = useState("");
+  const [newPriceInfo, setNewPriceInfo] = useState("");
+
+  useEffect(() => {
+    // Om listan med kurser ändras (t.ex. en ny skapas) och inget är
+    // valt än, välj den första automatiskt.
+    if (!courseId && courses.length > 0) setCourseId(courses[0].id);
+  }, [courses, courseId]);
 
   function addExtraDate() {
     if (newExtraDate && !extraDates.includes(newExtraDate)) {
@@ -222,13 +238,58 @@ function DayPanel({
   }
 
   async function handleCreate() {
-    if (!courseId) {
-      setError("Välj en kurs.");
-      return;
-    }
     setSaving(true);
     setError(null);
     try {
+      let targetCourseId = courseId;
+
+      // Steg 1 (bara om "+ Ny kurs" är valt): skapa själva kursen
+      // direkt här, utan att lämna kalendern. Fyller i rimliga
+      // standardvärden för fält som krävs men som inte är viktiga att
+      // tänka på just i det här snabbflödet - de går att ändra senare
+      // inne i kursen.
+      if (targetCourseId === QUICK_CREATE_ID) {
+        if (!newTitle.trim()) {
+          setError("Ange ett namn på kursen.");
+          setSaving(false);
+          return;
+        }
+        if (!newPaymentInfo.trim()) {
+          setError("Ange hur deltagare betalar (t.ex. Swish-nummer).");
+          setSaving(false);
+          return;
+        }
+        const createRes = await fetch("/api/courses", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: newTitle.trim(),
+            description: newTitle.trim(),
+            category: "Övrigt",
+            language: "Svenska",
+            locationType: "ONLINE",
+            paymentInfo: newPaymentInfo.trim(),
+            priceInfo: newPriceInfo.trim() || null,
+            publish: true,
+          }),
+        });
+        const createData = await createRes.json().catch(() => null);
+        if (!createRes.ok) {
+          setError(createData?.error ?? "Kunde inte skapa kursen.");
+          setSaving(false);
+          return;
+        }
+        targetCourseId = createData.course.id;
+        onCourseCreated({ id: targetCourseId, title: newTitle.trim(), pendingCount: 0 });
+        setCourseId(targetCourseId);
+      }
+
+      if (!targetCourseId || targetCourseId === QUICK_CREATE_ID) {
+        setError("Välj en kurs.");
+        setSaving(false);
+        return;
+      }
+
       const [h, m] = time.split(":").map(Number);
       const baseDate = new Date(date);
       baseDate.setHours(h || 0, m || 0, 0, 0);
@@ -238,7 +299,7 @@ function DayPanel({
         ed.setHours(h || 0, m || 0, 0, 0);
         allDates.push(ed.toISOString());
       }
-      const res = await fetch(`/api/courses/${courseId}/sessions/bulk`, {
+      const res = await fetch(`/api/courses/${targetCourseId}/sessions/bulk`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -249,6 +310,9 @@ function DayPanel({
       const data = await res.json().catch(() => null);
       if (res.ok) {
         setExtraDates([]);
+        setNewTitle("");
+        setNewPaymentInfo("");
+        setNewPriceInfo("");
         onChanged();
       } else {
         setError(data?.error ?? "Kunde inte skapa.");
@@ -260,6 +324,8 @@ function DayPanel({
 
   const inputClass =
     "w-full bg-surface border border-border rounded-sm px-3 py-2 text-ivory text-sm focus:outline-none focus:border-gold";
+
+  const isQuickCreate = courseId === QUICK_CREATE_ID;
 
   return (
     <div className="border border-gold/40 rounded-sm bg-surface p-4 flex flex-col gap-3">
@@ -282,67 +348,104 @@ function DayPanel({
         </div>
       )}
 
-      {courses.length === 0 ? (
-        <p className="text-xs text-ivory-muted">Du har inga kurser än.</p>
-      ) : (
-        <div className="flex flex-col gap-2">
-          <label className="text-xs text-ivory-muted">
-            Kurs
-            <select value={courseId} onChange={(e) => setCourseId(e.target.value)} className={inputClass}>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-xs text-ivory-muted">
-            Tid
-            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={inputClass} />
-          </label>
-          <label className="text-xs text-ivory-muted">
-            Platser (tomt = kursens standard)
-            <input
-              type="number"
-              min={0}
-              value={capacity}
-              onChange={(e) => setCapacity(e.target.value)}
-              className={inputClass}
-            />
-          </label>
+      <div className="flex flex-col gap-2">
+        <label className="text-xs text-ivory-muted">
+          Kurs
+          <select value={courseId} onChange={(e) => setCourseId(e.target.value)} className={inputClass}>
+            {courses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+            <option value={QUICK_CREATE_ID}>+ Ny kurs...</option>
+          </select>
+        </label>
 
-          <div className="border-t border-border pt-2">
-            <p className="text-xs text-ivory-muted mb-1">Dubblera till fler datum (valfritt)</p>
-            <div className="flex gap-2">
-              <input type="date" value={newExtraDate} onChange={(e) => setNewExtraDate(e.target.value)} className={inputClass} />
-              <button onClick={addExtraDate} className="px-3 py-2 rounded-sm border border-border text-ivory-muted hover:text-gold text-xs shrink-0">
-                + Lägg till
-              </button>
-            </div>
-            {extraDates.length > 0 && (
-              <ul className="flex flex-wrap gap-1 mt-2">
-                {extraDates.map((d) => (
-                  <li key={d} className="text-xs bg-surface-raised border border-border rounded-sm px-2 py-1 flex items-center gap-1">
-                    {new Date(d).toLocaleDateString("sv-SE", { dateStyle: "short" })}
-                    <button onClick={() => setExtraDates(extraDates.filter((x) => x !== d))} className="text-ivory-muted hover:text-wine">
-                      ×
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
+        {isQuickCreate && (
+          <div className="flex flex-col gap-2 bg-surface-raised border border-border rounded-sm p-3">
+            <p className="text-xs text-gold">Ny kurs - fyll i mer detaljer senare om du vill</p>
+            <label className="text-xs text-ivory-muted">
+              Namn på kursen
+              <input
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                placeholder="T.ex. Yoga för nybörjare"
+                className={inputClass}
+              />
+            </label>
+            <label className="text-xs text-ivory-muted">
+              Pris (valfritt, visas för kunder)
+              <input
+                value={newPriceInfo}
+                onChange={(e) => setNewPriceInfo(e.target.value)}
+                placeholder="T.ex. 495 kr, hela kursen"
+                className={inputClass}
+              />
+            </label>
+            <label className="text-xs text-ivory-muted">
+              Så betalar deltagare (krävs - t.ex. Swish-nummer)
+              <input
+                value={newPaymentInfo}
+                onChange={(e) => setNewPaymentInfo(e.target.value)}
+                placeholder="T.ex. Swish 123 456 78 90"
+                className={inputClass}
+              />
+            </label>
           </div>
+        )}
 
-          <button
-            onClick={handleCreate}
-            disabled={saving}
-            className="px-3 py-2 rounded-sm bg-wine text-ivory hover:bg-wine-bright disabled:opacity-50 transition-colors text-sm"
-          >
-            {saving ? "Skapar..." : extraDates.length > 0 ? `Skapa på ${extraDates.length + 1} datum` : "Skapa kurstillfälle"}
-          </button>
-          {error && <p className="text-xs text-wine">{error}</p>}
+        <label className="text-xs text-ivory-muted">
+          Tid
+          <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={inputClass} />
+        </label>
+        <label className="text-xs text-ivory-muted">
+          Platser (tomt = obegränsat/kursens standard)
+          <input
+            type="number"
+            min={0}
+            value={capacity}
+            onChange={(e) => setCapacity(e.target.value)}
+            className={inputClass}
+          />
+        </label>
+
+        <div className="border-t border-border pt-2">
+          <p className="text-xs text-ivory-muted mb-1">Dubblera till fler datum (valfritt)</p>
+          <div className="flex gap-2">
+            <input type="date" value={newExtraDate} onChange={(e) => setNewExtraDate(e.target.value)} className={inputClass} />
+            <button onClick={addExtraDate} className="px-3 py-2 rounded-sm border border-border text-ivory-muted hover:text-gold text-xs shrink-0">
+              + Lägg till
+            </button>
+          </div>
+          {extraDates.length > 0 && (
+            <ul className="flex flex-wrap gap-1 mt-2">
+              {extraDates.map((d) => (
+                <li key={d} className="text-xs bg-surface-raised border border-border rounded-sm px-2 py-1 flex items-center gap-1">
+                  {new Date(d).toLocaleDateString("sv-SE", { dateStyle: "short" })}
+                  <button onClick={() => setExtraDates(extraDates.filter((x) => x !== d))} className="text-ivory-muted hover:text-wine">
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      )}
+
+        <button
+          onClick={handleCreate}
+          disabled={saving}
+          className="px-3 py-2 rounded-sm bg-wine text-ivory hover:bg-wine-bright disabled:opacity-50 transition-colors text-sm"
+        >
+          {saving
+            ? "Skapar..."
+            : isQuickCreate
+              ? "Skapa kurs + kurstillfälle"
+              : extraDates.length > 0
+                ? `Skapa på ${extraDates.length + 1} datum`
+                : "Skapa kurstillfälle"}
+        </button>
+        {error && <p className="text-xs text-wine">{error}</p>}
+      </div>
     </div>
   );
 }

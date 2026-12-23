@@ -151,19 +151,18 @@ export default async function DashboardPage({
         <AppFooter />
       </div>
 
-      {/* TILLAGD 2026-12-23 (på Christoffers begäran: "det borde vara
-          lätt och smidigt att de kalendern direkt på första sidan") -
-          kalendern inbäddad direkt här, inte bara en länk till en
-          separat sida. Visas bara för den som faktiskt håller i minst
-          en kurs - en ren deltagare har ingen användning för den. */}
-      {taughtCourses.length > 0 && (
-        <div className="w-full xl:w-[32rem] shrink-0">
-          <h2 className="text-ivory mb-3">📅 Kalender</h2>
-          <InstructorCalendar
-            initialCourses={taughtCourses.map((c) => ({ id: c.id, title: c.title, pendingCount: c._count.enrollments }))}
-          />
-        </div>
-      )}
+      {/* ÄNDRAD 2026-12-23 (på Christoffers begäran: "kalendern ska ju
+          finnas för att man ska välja dagar") - visas ALLTID, även utan
+          någon kurs än. Själva kalenderrutnätet och att kunna klicka på
+          ett datum är poängen - panelen som öppnas vägleder sedan till
+          att skapa en kurs om man inte har någon, istället för att hela
+          kalendern gömmer sig bakom det. */}
+      <div className="w-full xl:w-[32rem] shrink-0">
+        <h2 className="text-ivory mb-3">📅 Kalender</h2>
+        <InstructorCalendar
+          initialCourses={taughtCourses.map((c) => ({ id: c.id, title: c.title, pendingCount: c._count.enrollments }))}
+        />
+      </div>
       </main>
     </div>
   );
