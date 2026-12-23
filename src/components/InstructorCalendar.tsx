@@ -266,6 +266,9 @@ function DayPanel({
   const [newTitle, setNewTitle] = useState("");
   const [newPaymentInfo, setNewPaymentInfo] = useState("");
   const [newPriceInfo, setNewPriceInfo] = useState("");
+  const [newLocationType, setNewLocationType] = useState<"ONLINE" | "PHYSICAL">("ONLINE");
+  const [newLocationCity, setNewLocationCity] = useState("");
+  const [newLocationAddress, setNewLocationAddress] = useState("");
 
   useEffect(() => {
     // Om listan med kurser ändras (t.ex. en ny skapas) och inget är
@@ -302,6 +305,11 @@ function DayPanel({
           setSaving(false);
           return;
         }
+        if (newLocationType === "PHYSICAL" && !newLocationCity.trim()) {
+          setError("Ange vilken stad kursen är på plats i.");
+          setSaving(false);
+          return;
+        }
         const createRes = await fetch("/api/courses", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -310,7 +318,9 @@ function DayPanel({
             description: newTitle.trim(),
             category: "Övrigt",
             language: "Svenska",
-            locationType: "ONLINE",
+            locationType: newLocationType,
+            locationCity: newLocationType === "PHYSICAL" ? newLocationCity.trim() : null,
+            locationAddress: newLocationType === "PHYSICAL" ? newLocationAddress.trim() || null : null,
             paymentInfo: newPaymentInfo.trim(),
             priceInfo: newPriceInfo.trim() || null,
             publish: true,
@@ -359,6 +369,9 @@ function DayPanel({
         setNewTitle("");
         setNewPaymentInfo("");
         setNewPriceInfo("");
+        setNewLocationType("ONLINE");
+        setNewLocationCity("");
+        setNewLocationAddress("");
         setPublicNote("");
         setParticipantNote("");
         setInstructorNote("");
@@ -445,6 +458,39 @@ function DayPanel({
                 className={inputClass}
               />
             </label>
+            <label className="text-xs text-ivory-muted">
+              Var hålls kursen?
+              <select
+                value={newLocationType}
+                onChange={(e) => setNewLocationType(e.target.value as "ONLINE" | "PHYSICAL")}
+                className={inputClass}
+              >
+                <option value="ONLINE">Online (video/distans)</option>
+                <option value="PHYSICAL">På plats (fysisk adress)</option>
+              </select>
+            </label>
+            {newLocationType === "PHYSICAL" && (
+              <>
+                <label className="text-xs text-ivory-muted">
+                  Stad (krävs)
+                  <input
+                    value={newLocationCity}
+                    onChange={(e) => setNewLocationCity(e.target.value)}
+                    placeholder="T.ex. Stockholm"
+                    className={inputClass}
+                  />
+                </label>
+                <label className="text-xs text-ivory-muted">
+                  Adress (valfritt, syns för godkända deltagare)
+                  <input
+                    value={newLocationAddress}
+                    onChange={(e) => setNewLocationAddress(e.target.value)}
+                    placeholder="T.ex. Gatan 1, 111 22 Stockholm"
+                    className={inputClass}
+                  />
+                </label>
+              </>
+            )}
           </div>
         )}
 
