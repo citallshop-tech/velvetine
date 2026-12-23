@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 
 interface CourseOption {
   id: string;
@@ -18,8 +19,6 @@ interface SessionRow {
   spotsTaken: number;
   spotsLeft: number | null;
 }
-
-const WEEKDAYS = ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"];
 
 function startOfMonth(d: Date) {
   return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -40,7 +39,25 @@ function toDateKey(d: Date) {
 // plats, utan att lämna kalendern, om man inte redan har en kurs att
 // välja - annars väljer man en befintlig kurs + tid + platser, och kan
 // duplicera till fler datum i samma veva.
+//
+// I18N 2026-12-23 (på Christoffers begäran: "glöm inte att allt ska
+// vara i alla språken också när de översätter") - all text hämtas nu
+// från next-intl-namnrymden "Calendar" (se messages/{sv,en,de,es}.json)
+// i stället för hårdkodad svenska, och datum/tid formateras med den
+// aktiva locale:n istället för alltid "sv-SE".
 export function InstructorCalendar({ initialCourses }: { initialCourses: CourseOption[] }) {
+  const t = useTranslations("Calendar");
+  const locale = useLocale();
+  const WEEKDAYS = [
+    t("weekdayMon"),
+    t("weekdayTue"),
+    t("weekdayWed"),
+    t("weekdayThu"),
+    t("weekdayFri"),
+    t("weekdaySat"),
+    t("weekdaySun"),
+  ];
+
   const [monthCursor, setMonthCursor] = useState(() => startOfMonth(new Date()));
   const [courses, setCourses] = useState<CourseOption[]>(initialCourses);
   const [sessions, setSessions] = useState<SessionRow[]>([]);
@@ -96,7 +113,7 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
     return days;
   }, [monthCursor]);
 
-  const monthLabel = monthCursor.toLocaleDateString("sv-SE", { month: "long", year: "numeric" });
+  const monthLabel = monthCursor.toLocaleDateString(locale, { month: "long", year: "numeric" });
 
   return (
     <div className="flex flex-col lg:flex-row gap-6">
@@ -119,7 +136,7 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
 
         {totalPending > 0 && (
           <div className="border border-gold/40 bg-surface-raised rounded-sm p-3 mb-3 text-sm">
-            <p className="text-gold">{totalPending} väntar godkännande totalt</p>
+            <p className="text-gold">{t("pendingTotal", { count: totalPending })}</p>
             <ul className="text-xs text-ivory-muted mt-1 flex flex-col gap-0.5">
               {courses
                 .filter((c) => c.pendingCount > 0)
@@ -133,8 +150,8 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
         )}
 
         <div className="grid grid-cols-7 gap-1 text-xs text-ivory-muted mb-1">
-          {WEEKDAYS.map((w) => (
-            <div key={w} className="text-center py-1">
+          {WEEKDAYS.map((w, i) => (
+            <div key={i} className="text-center py-1">
               {w}
             </div>
           ))}
@@ -173,7 +190,7 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
                     ))}
                     {daySessions.length > 3 && (
                       <button onClick={() => setSelectedDate(d)} className="text-[10px] text-ivory-muted hover:text-gold text-left">
-                        +{daySessions.length - 3} till
+                        +{daySessions.length - 3}
                       </button>
                     )}
                   </div>
@@ -182,13 +199,13 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
                   onClick={() => setSelectedDate(d)}
                   className="text-[10px] text-ivory-muted hover:text-gold mt-auto text-left"
                 >
-                  + Lägg till
+                  {t("addDate")}
                 </button>
               </div>
             );
           })}
         </div>
-        {loading && <p className="text-xs text-ivory-muted mt-2">Laddar...</p>}
+        {loading && <p className="text-xs text-ivory-muted mt-2">{t("loading")}</p>}
       </div>
 
       <div className="lg:w-96 shrink-0 flex flex-col gap-4">
@@ -198,20 +215,12 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
             datum är valt eller inte, så det aldrig är oklart vad som
             delas med vem. */}
         <div className="border border-gold/30 rounded-sm bg-surface-raised p-3 text-xs text-ivory-muted flex flex-col gap-1.5">
-          <p className="text-gold">Så fungerar kalendern</p>
-          <p>1. Klicka på ett datum i kalendern.</p>
-          <p>2. Välj en befintlig kurs, eller skapa en ny direkt där.</p>
-          <p>
-            3. <span className="text-ivory">&quot;Allmän info&quot;</span> visas för ALLA som letar efter kurser på
-            nätet - skriv kort vad just det tillfället handlar om.
-          </p>
-          <p>
-            4. <span className="text-ivory">&quot;Till deltagarna&quot;</span> syns bara för de som redan är godkända
-            i kursen - t.ex. om de behöver ta med något.
-          </p>
-          <p>
-            5. <span className="text-ivory">&quot;Eget minne&quot;</span> syns bara för dig, ingen annan ser det.
-          </p>
+          <p className="text-gold">{t("howItWorksTitle")}</p>
+          <p>{t("step1")}</p>
+          <p>{t("step2")}</p>
+          <p>{t("step3")}</p>
+          <p>{t("step4")}</p>
+          <p>{t("step5")}</p>
         </div>
 
         {selectedDate ? (
@@ -225,7 +234,7 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
           />
         ) : (
           <div className="border border-border rounded-sm bg-surface p-4 text-sm text-ivory-muted">
-            Klicka på ett datum för att skapa en kurs eller lägga till ett kurstillfälle.
+            {t("emptyHint")}
           </div>
         )}
       </div>
@@ -250,6 +259,8 @@ function DayPanel({
   onChanged: () => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("Calendar");
+  const locale = useLocale();
   const [courseId, setCourseId] = useState(courses[0]?.id ?? (courses.length === 0 ? QUICK_CREATE_ID : ""));
   const [time, setTime] = useState("18:00");
   const [capacity, setCapacity] = useState("");
@@ -296,17 +307,17 @@ function DayPanel({
       // inne i kursen.
       if (targetCourseId === QUICK_CREATE_ID) {
         if (!newTitle.trim()) {
-          setError("Ange ett namn på kursen.");
+          setError(t("errorNoTitle"));
           setSaving(false);
           return;
         }
         if (!newPaymentInfo.trim()) {
-          setError("Ange hur deltagare betalar (t.ex. Swish-nummer).");
+          setError(t("errorNoPayment"));
           setSaving(false);
           return;
         }
         if (newLocationType === "PHYSICAL" && !newLocationCity.trim()) {
-          setError("Ange vilken stad kursen är på plats i.");
+          setError(t("errorNoCity"));
           setSaving(false);
           return;
         }
@@ -328,7 +339,7 @@ function DayPanel({
         });
         const createData = await createRes.json().catch(() => null);
         if (!createRes.ok) {
-          setError(createData?.error ?? "Kunde inte skapa kursen.");
+          setError(createData?.error ?? t("errorCreateCourseFailed"));
           setSaving(false);
           return;
         }
@@ -338,7 +349,7 @@ function DayPanel({
       }
 
       if (!targetCourseId || targetCourseId === QUICK_CREATE_ID) {
-        setError("Välj en kurs.");
+        setError(t("errorNoCourse"));
         setSaving(false);
         return;
       }
@@ -377,7 +388,7 @@ function DayPanel({
         setInstructorNote("");
         onChanged();
       } else {
-        setError(data?.error ?? "Kunde inte skapa.");
+        setError(data?.error ?? t("errorCreateFailed"));
       }
     } finally {
       setSaving(false);
@@ -392,9 +403,9 @@ function DayPanel({
   return (
     <div className="border border-gold/40 rounded-sm bg-surface p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <p className="text-ivory text-sm">{date.toLocaleDateString("sv-SE", { dateStyle: "full" })}</p>
+        <p className="text-ivory text-sm">{date.toLocaleDateString(locale, { dateStyle: "full" })}</p>
         <button onClick={onClose} className="text-xs text-ivory-muted hover:text-gold">
-          Stäng
+          {t("close")}
         </button>
       </div>
 
@@ -404,11 +415,16 @@ function DayPanel({
             <div key={s.id} className="text-xs text-ivory-muted flex items-center justify-between gap-2">
               <span>
                 <span className="text-ivory">{s.courseTitle}</span> -{" "}
-                {new Date(s.startAt).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}
-                {s.spotsLeft !== null && <span className="text-gold"> · {s.spotsLeft}/{s.capacity} lediga</span>}
+                {new Date(s.startAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
+                {s.spotsLeft !== null && (
+                  <span className="text-gold">
+                    {" "}
+                    · {s.spotsLeft}/{s.capacity} {t("spotsLeftSuffix")}
+                  </span>
+                )}
               </span>
               <Link href={`/matches/${s.courseId}`} className="text-gold hover:text-gold-bright shrink-0">
-                Öppna kurs →
+                {t("openCourse")}
               </Link>
             </div>
           ))}
@@ -417,75 +433,75 @@ function DayPanel({
 
       <div className="flex flex-col gap-2">
         <label className="text-xs text-ivory-muted">
-          Kurs
+          {t("courseLabel")}
           <select value={courseId} onChange={(e) => setCourseId(e.target.value)} className={inputClass}>
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.title}
               </option>
             ))}
-            <option value={QUICK_CREATE_ID}>+ Ny kurs...</option>
+            <option value={QUICK_CREATE_ID}>{t("newCourseOption")}</option>
           </select>
         </label>
 
         {isQuickCreate && (
           <div className="flex flex-col gap-2 bg-surface-raised border border-border rounded-sm p-3">
-            <p className="text-xs text-gold">Ny kurs - fyll i mer detaljer senare om du vill</p>
+            <p className="text-xs text-gold">{t("newCourseIntro")}</p>
             <label className="text-xs text-ivory-muted">
-              Namn på kursen
+              {t("titleLabel")}
               <input
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="T.ex. Yoga för nybörjare"
+                placeholder={t("titlePlaceholder")}
                 className={inputClass}
               />
             </label>
             <label className="text-xs text-ivory-muted">
-              Pris (valfritt, visas för kunder)
+              {t("priceLabel")}
               <input
                 value={newPriceInfo}
                 onChange={(e) => setNewPriceInfo(e.target.value)}
-                placeholder="T.ex. 495 kr, hela kursen"
+                placeholder={t("pricePlaceholder")}
                 className={inputClass}
               />
             </label>
             <label className="text-xs text-ivory-muted">
-              Så betalar deltagare (krävs - t.ex. Swish-nummer)
+              {t("paymentLabel")}
               <input
                 value={newPaymentInfo}
                 onChange={(e) => setNewPaymentInfo(e.target.value)}
-                placeholder="T.ex. Swish 123 456 78 90"
+                placeholder={t("paymentPlaceholder")}
                 className={inputClass}
               />
             </label>
             <label className="text-xs text-ivory-muted">
-              Var hålls kursen?
+              {t("locationLabel")}
               <select
                 value={newLocationType}
                 onChange={(e) => setNewLocationType(e.target.value as "ONLINE" | "PHYSICAL")}
                 className={inputClass}
               >
-                <option value="ONLINE">Online (video/distans)</option>
-                <option value="PHYSICAL">På plats (fysisk adress)</option>
+                <option value="ONLINE">{t("locationOnline")}</option>
+                <option value="PHYSICAL">{t("locationPhysical")}</option>
               </select>
             </label>
             {newLocationType === "PHYSICAL" && (
               <>
                 <label className="text-xs text-ivory-muted">
-                  Stad (krävs)
+                  {t("cityLabel")}
                   <input
                     value={newLocationCity}
                     onChange={(e) => setNewLocationCity(e.target.value)}
-                    placeholder="T.ex. Stockholm"
+                    placeholder={t("cityPlaceholder")}
                     className={inputClass}
                   />
                 </label>
                 <label className="text-xs text-ivory-muted">
-                  Adress (valfritt, syns för godkända deltagare)
+                  {t("addressLabel")}
                   <input
                     value={newLocationAddress}
                     onChange={(e) => setNewLocationAddress(e.target.value)}
-                    placeholder="T.ex. Gatan 1, 111 22 Stockholm"
+                    placeholder={t("addressPlaceholder")}
                     className={inputClass}
                   />
                 </label>
@@ -495,11 +511,11 @@ function DayPanel({
         )}
 
         <label className="text-xs text-ivory-muted">
-          Tid
+          {t("timeLabel")}
           <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={inputClass} />
         </label>
         <label className="text-xs text-ivory-muted">
-          Platser (tomt = obegränsat/kursens standard)
+          {t("capacityLabel")}
           <input
             type="number"
             min={0}
@@ -511,13 +527,13 @@ function DayPanel({
 
         <div className="border-t border-border pt-3 flex flex-col gap-3">
           <div>
-            <p className="text-sm text-gold font-medium">⚠️ Detta visas PUBLIKT för alla som letar kurser</p>
+            <p className="text-sm text-gold font-medium">{t("publicWarning")}</p>
             <label className="text-xs text-ivory-muted block mt-1">
-              Vad kommer det här tillfället handla om? Behöver deltagarna ta med något?
+              {t("publicQuestion")}
               <textarea
                 value={publicNote}
                 onChange={(e) => setPublicNote(e.target.value)}
-                placeholder="T.ex. Idag kör vi grundpass för nybörjare. Ta med egna köksknivar om du har."
+                placeholder={t("publicPlaceholder")}
                 rows={4}
                 className={`${inputClass} text-sm leading-relaxed`}
               />
@@ -525,13 +541,13 @@ function DayPanel({
           </div>
 
           <div>
-            <p className="text-sm text-ivory font-medium">Bara till GODKÄNDA deltagare (syns inte publikt)</p>
+            <p className="text-sm text-ivory font-medium">{t("participantTitle")}</p>
             <label className="text-xs text-ivory-muted block mt-1">
-              Information bara den som redan gått med ser, i kursrummet.
+              {t("participantQuestion")}
               <textarea
                 value={participantNote}
                 onChange={(e) => setParticipantNote(e.target.value)}
-                placeholder="T.ex. den här gången går vi igenom kapitel 3."
+                placeholder={t("participantPlaceholder")}
                 rows={3}
                 className={`${inputClass} text-sm leading-relaxed`}
               />
@@ -539,13 +555,13 @@ function DayPanel({
           </div>
 
           <div>
-            <p className="text-sm text-ivory-muted font-medium">Privat - bara du ser detta</p>
+            <p className="text-sm text-ivory-muted font-medium">{t("privateTitle")}</p>
             <label className="text-xs text-ivory-muted block mt-1">
-              En egen minnesanteckning, ingen annan ser den.
+              {t("privateQuestion")}
               <textarea
                 value={instructorNote}
                 onChange={(e) => setInstructorNote(e.target.value)}
-                placeholder="T.ex. handla in grejer innan."
+                placeholder={t("privatePlaceholder")}
                 rows={2}
                 className={`${inputClass} text-sm leading-relaxed`}
               />
@@ -554,18 +570,18 @@ function DayPanel({
         </div>
 
         <div className="border-t border-border pt-2">
-          <p className="text-xs text-ivory-muted mb-1">Dubblera till fler datum (valfritt)</p>
+          <p className="text-xs text-ivory-muted mb-1">{t("duplicateLabel")}</p>
           <div className="flex gap-2">
             <input type="date" value={newExtraDate} onChange={(e) => setNewExtraDate(e.target.value)} className={inputClass} />
             <button onClick={addExtraDate} className="px-3 py-2 rounded-sm border border-border text-ivory-muted hover:text-gold text-xs shrink-0">
-              + Lägg till
+              {t("addDate")}
             </button>
           </div>
           {extraDates.length > 0 && (
             <ul className="flex flex-wrap gap-1 mt-2">
               {extraDates.map((d) => (
                 <li key={d} className="text-xs bg-surface-raised border border-border rounded-sm px-2 py-1 flex items-center gap-1">
-                  {new Date(d).toLocaleDateString("sv-SE", { dateStyle: "short" })}
+                  {new Date(d).toLocaleDateString(locale, { dateStyle: "short" })}
                   <button onClick={() => setExtraDates(extraDates.filter((x) => x !== d))} className="text-ivory-muted hover:text-wine">
                     ×
                   </button>
@@ -581,12 +597,12 @@ function DayPanel({
           className="px-3 py-2 rounded-sm bg-wine text-ivory hover:bg-wine-bright disabled:opacity-50 transition-colors text-sm"
         >
           {saving
-            ? "Skapar..."
+            ? t("saving")
             : isQuickCreate
-              ? "Skapa kurs + kurstillfälle"
+              ? t("createCourseAndSession")
               : extraDates.length > 0
-                ? `Skapa på ${extraDates.length + 1} datum`
-                : "Skapa kurstillfälle"}
+                ? t("createOnDates", { count: extraDates.length + 1 })
+                : t("createSession")}
         </button>
         {error && <p className="text-xs text-wine">{error}</p>}
       </div>
