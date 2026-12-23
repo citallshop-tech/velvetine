@@ -191,7 +191,29 @@ export function InstructorCalendar({ initialCourses }: { initialCourses: CourseO
         {loading && <p className="text-xs text-ivory-muted mt-2">Laddar...</p>}
       </div>
 
-      <div className="lg:w-80 shrink-0">
+      <div className="lg:w-96 shrink-0 flex flex-col gap-4">
+        {/* TILLAGD 2026-12-23 (på Christoffers begäran: "du måste förstå
+            hur allt fungerar så sätt in en instruktionsruta bredvid
+            kalendern") - en alltid synlig förklaring, oavsett om ett
+            datum är valt eller inte, så det aldrig är oklart vad som
+            delas med vem. */}
+        <div className="border border-gold/30 rounded-sm bg-surface-raised p-3 text-xs text-ivory-muted flex flex-col gap-1.5">
+          <p className="text-gold">Så fungerar kalendern</p>
+          <p>1. Klicka på ett datum i kalendern.</p>
+          <p>2. Välj en befintlig kurs, eller skapa en ny direkt där.</p>
+          <p>
+            3. <span className="text-ivory">&quot;Allmän info&quot;</span> visas för ALLA som letar efter kurser på
+            nätet - skriv kort vad just det tillfället handlar om.
+          </p>
+          <p>
+            4. <span className="text-ivory">&quot;Till deltagarna&quot;</span> syns bara för de som redan är godkända
+            i kursen - t.ex. om de behöver ta med något.
+          </p>
+          <p>
+            5. <span className="text-ivory">&quot;Eget minne&quot;</span> syns bara för dig, ingen annan ser det.
+          </p>
+        </div>
+
         {selectedDate ? (
           <DayPanel
             date={selectedDate}
@@ -441,38 +463,48 @@ function DayPanel({
           />
         </label>
 
-        <div className="border-t border-border pt-2 flex flex-col gap-2">
-          <p className="text-xs text-gold">Information för det här tillfället (valfritt)</p>
-          <label className="text-xs text-ivory-muted">
-            Allmän info (syns för alla på kursens publika sida)
-            <textarea
-              value={publicNote}
-              onChange={(e) => setPublicNote(e.target.value)}
-              placeholder="T.ex. ta med egna köksknivar"
-              rows={2}
-              className={inputClass}
-            />
-          </label>
-          <label className="text-xs text-ivory-muted">
-            Till deltagarna (syns bara för godkända deltagare)
-            <textarea
-              value={participantNote}
-              onChange={(e) => setParticipantNote(e.target.value)}
-              placeholder="T.ex. den här gången gör vi X"
-              rows={2}
-              className={inputClass}
-            />
-          </label>
-          <label className="text-xs text-ivory-muted">
-            Eget minne (syns bara för dig)
-            <textarea
-              value={instructorNote}
-              onChange={(e) => setInstructorNote(e.target.value)}
-              placeholder="T.ex. handla in grejer innan"
-              rows={2}
-              className={inputClass}
-            />
-          </label>
+        <div className="border-t border-border pt-3 flex flex-col gap-3">
+          <div>
+            <p className="text-sm text-gold font-medium">⚠️ Detta visas PUBLIKT för alla som letar kurser</p>
+            <label className="text-xs text-ivory-muted block mt-1">
+              Vad kommer det här tillfället handla om? Behöver deltagarna ta med något?
+              <textarea
+                value={publicNote}
+                onChange={(e) => setPublicNote(e.target.value)}
+                placeholder="T.ex. Idag kör vi grundpass för nybörjare. Ta med egna köksknivar om du har."
+                rows={4}
+                className={`${inputClass} text-sm leading-relaxed`}
+              />
+            </label>
+          </div>
+
+          <div>
+            <p className="text-sm text-ivory font-medium">Bara till GODKÄNDA deltagare (syns inte publikt)</p>
+            <label className="text-xs text-ivory-muted block mt-1">
+              Information bara den som redan gått med ser, i kursrummet.
+              <textarea
+                value={participantNote}
+                onChange={(e) => setParticipantNote(e.target.value)}
+                placeholder="T.ex. den här gången går vi igenom kapitel 3."
+                rows={3}
+                className={`${inputClass} text-sm leading-relaxed`}
+              />
+            </label>
+          </div>
+
+          <div>
+            <p className="text-sm text-ivory-muted font-medium">Privat - bara du ser detta</p>
+            <label className="text-xs text-ivory-muted block mt-1">
+              En egen minnesanteckning, ingen annan ser den.
+              <textarea
+                value={instructorNote}
+                onChange={(e) => setInstructorNote(e.target.value)}
+                placeholder="T.ex. handla in grejer innan."
+                rows={2}
+                className={`${inputClass} text-sm leading-relaxed`}
+              />
+            </label>
+          </div>
         </div>
 
         <div className="border-t border-border pt-2">
