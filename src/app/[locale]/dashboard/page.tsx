@@ -122,6 +122,9 @@ export default async function DashboardPage({
           <Link href="/matches" className="text-gold hover:text-gold-bright">
             {h("myCourses")} →
           </Link>
+          <Link href="/calendar" className="text-gold hover:text-gold-bright">
+            📅 Kalender →
+          </Link>
           <Link href="/courses/create" className="text-gold hover:text-gold-bright">
             {t("createCourseLink")} →
           </Link>

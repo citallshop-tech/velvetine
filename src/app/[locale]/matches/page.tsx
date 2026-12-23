@@ -67,12 +67,20 @@ export default async function MyCoursesPage({
           {t("createCourse")}
         </Link>
         {taught.length > 0 && (
-          <Link
-            href="/packages"
-            className="block w-full text-center py-2 rounded-sm text-ivory-muted hover:text-gold transition-colors text-xs"
-          >
-            Hantera paket
-          </Link>
+          <>
+            <Link
+              href="/calendar"
+              className="block w-full text-center py-2 rounded-sm text-ivory-muted hover:text-gold transition-colors text-xs"
+            >
+              📅 Kalender
+            </Link>
+            <Link
+              href="/packages"
+              className="block w-full text-center py-2 rounded-sm text-ivory-muted hover:text-gold transition-colors text-xs"
+            >
+              Hantera paket
+            </Link>
+          </>
         )}
       </div>
 
