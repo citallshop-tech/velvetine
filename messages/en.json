@@ -668,5 +668,13 @@
     "syncCopyButton": "Copy link",
     "syncCopiedLabel": "Copied!",
     "syncGoogleOutlookHint": "Using Google Calendar or Outlook on your computer? Paste the copied link there under \"Add calendar via URL\" instead."
+  },
+  "InstallApp": {
+    "title": "Install Velvetine as an app",
+    "bodyNative": "Get faster access and notifications right from your home screen.",
+    "bodyIos": "Tap the Share button in Safari and choose \"Add to Home Screen\" to install the app.",
+    "bodyUnsupported": "Open this page in Chrome, Edge, or Safari to install it as an app.",
+    "installButton": "Install",
+    "dismiss": "Not now"
   }
 }

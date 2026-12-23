@@ -668,5 +668,13 @@
     "syncCopyButton": "Link kopieren",
     "syncCopiedLabel": "Kopiert!",
     "syncGoogleOutlookHint": "Nutzt du Google Kalender oder Outlook am Computer? Füge den kopierten Link dort stattdessen unter \"Kalender über URL hinzufügen\" ein."
+  },
+  "InstallApp": {
+    "title": "Velvetine als App installieren",
+    "bodyNative": "Schnellerer Zugriff und Benachrichtigungen direkt vom Startbildschirm aus.",
+    "bodyIos": "Tippe in Safari auf \"Teilen\" und wähle \"Zum Home-Bildschirm\", um die App zu installieren.",
+    "bodyUnsupported": "Öffne die Seite in Chrome, Edge oder Safari, um sie als App zu installieren.",
+    "installButton": "Installieren",
+    "dismiss": "Nicht jetzt"
   }
 }
