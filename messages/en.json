@@ -650,6 +650,17 @@
     "uploadingImage": "Uploading...",
     "removeImage": "Remove",
     "imageUploadFailed": "Image upload failed.",
-    "editSaveFailed": "Could not save the changes."
+    "editSaveFailed": "Could not save the changes.",
+    "loadCourseFailed": "Could not load the course info. Try closing and reopening the date.",
+    "syncTitle": "📅 Sync with your phone's calendar",
+    "syncAlwaysHint": "All your course sessions (and the courses you've joined yourself) automatically show up in your regular calendar app - you never need to add them by hand.",
+    "syncOpenToggle": "Show how",
+    "syncExplainTitle": "How to do it",
+    "syncExplainBody": "On your phone, tap the button below and your calendar app will open and ask if you want to add the subscription - tap yes. On a computer: copy the link and paste it into Google Calendar or Outlook under \"Add calendar by URL\".",
+    "syncFetchingLink": "Fetching link...",
+    "syncOpenInPhoneApp": "Open in your phone's calendar app",
+    "syncCopyButton": "Copy",
+    "syncCopiedLabel": "Copied!",
+    "syncGoogleOutlookHint": "Google Calendar/Outlook: paste the link under \"Add calendar by URL\"."
   }
 }

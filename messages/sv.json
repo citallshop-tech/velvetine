@@ -650,6 +650,17 @@
     "uploadingImage": "Laddar upp...",
     "removeImage": "Ta bort",
     "imageUploadFailed": "Bilduppladdningen misslyckades.",
-    "editSaveFailed": "Kunde inte spara ändringarna."
+    "editSaveFailed": "Kunde inte spara ändringarna.",
+    "loadCourseFailed": "Kunde inte ladda kursinformationen. Prova att stänga och öppna datumet igen.",
+    "syncTitle": "📅 Synka med din telefons kalender",
+    "syncAlwaysHint": "Alla dina kurstillfällen (och de kurser du själv gått med i) dyker automatiskt upp i din vanliga kalender-app - du behöver aldrig lägga in dem för hand.",
+    "syncOpenToggle": "Visa hur",
+    "syncExplainTitle": "Så gör du",
+    "syncExplainBody": "Tryck på knappen nedan på din telefon så öppnas din kalender-app och frågar om du vill lägga till prenumerationen - tryck ja. På en dator: kopiera länken och klistra in den i Google Kalender eller Outlook under \"Lägg till kalender via URL\".",
+    "syncFetchingLink": "Hämtar länk...",
+    "syncOpenInPhoneApp": "Öppna i telefonens kalender-app",
+    "syncCopyButton": "Kopiera",
+    "syncCopiedLabel": "Kopierad!",
+    "syncGoogleOutlookHint": "Google Kalender/Outlook: klistra in länken under \"Lägg till kalender via URL\"."
   }
 }

@@ -650,6 +650,17 @@
     "uploadingImage": "Wird hochgeladen...",
     "removeImage": "Entfernen",
     "imageUploadFailed": "Der Bild-Upload ist fehlgeschlagen.",
-    "editSaveFailed": "Die Änderungen konnten nicht gespeichert werden."
+    "editSaveFailed": "Die Änderungen konnten nicht gespeichert werden.",
+    "loadCourseFailed": "Die Kursinfo konnte nicht geladen werden. Versuche, das Datum zu schließen und erneut zu öffnen.",
+    "syncTitle": "📅 Mit dem Kalender deines Handys synchronisieren",
+    "syncAlwaysHint": "Alle deine Kurstermine (und die Kurse, denen du selbst beigetreten bist) erscheinen automatisch in deiner gewöhnlichen Kalender-App - du musst sie nie von Hand eintragen.",
+    "syncOpenToggle": "Zeigen wie",
+    "syncExplainTitle": "So geht's",
+    "syncExplainBody": "Tippe auf deinem Handy auf die Schaltfläche unten, deine Kalender-App öffnet sich und fragt, ob du das Abonnement hinzufügen möchtest - tippe auf Ja. Am Computer: Kopiere den Link und füge ihn in Google Kalender oder Outlook unter \"Kalender über URL hinzufügen\" ein.",
+    "syncFetchingLink": "Link wird geladen...",
+    "syncOpenInPhoneApp": "In der Kalender-App des Handys öffnen",
+    "syncCopyButton": "Kopieren",
+    "syncCopiedLabel": "Kopiert!",
+    "syncGoogleOutlookHint": "Google Kalender/Outlook: Link unter \"Kalender über URL hinzufügen\" einfügen."
   }
 }

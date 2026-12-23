@@ -26,7 +26,11 @@ export default async function CreateCoursePage({
   const t = await getTranslations("CreateCourse");
   const h = await getTranslations("Header");
 
-  if (!user?.tierId || user.subscriptionStatus !== "ACTIVE") {
+  // RÄTTAD 2026-12-23 - samma admin-bypass som api/courses/route.ts
+  // fick tidigare (se den filen för bakgrund och Christoffers eget
+  // admin-/testkonto som annars blockeras trots att UI:t visar en
+  // nivå).
+  if (!user?.isAdmin && (!user?.tierId || user.subscriptionStatus !== "ACTIVE")) {
     return (
       <div className="min-h-screen px-6 py-10">
         <div className="max-w-md mx-auto">

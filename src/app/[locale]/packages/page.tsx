@@ -26,7 +26,13 @@ export default async function PackagesPage({
   const user = await prisma.user.findUnique({ where: { id: userId } });
   const t = await getTranslations("Packages");
 
-  if (!user?.tierId || user.subscriptionStatus !== "ACTIVE") {
+  // RÄTTAD 2026-12-23 (samma bugg som tidigare hittades i
+  // api/courses/route.ts: "kurs som skapades i kalendern syntes inte
+  // någonstans" - admin-/testkontot (Christoffers eget) har ingen
+  // RIKTIG betald prenumeration trots att UI:t visar en nivå, och
+  // blockerades här på samma sätt. Admin ska aldrig stoppas av
+  // abonnemangskravet.
+  if (!user?.isAdmin && (!user?.tierId || user.subscriptionStatus !== "ACTIVE")) {
     return (
       <div className="min-h-screen px-6 py-10">
         <div className="max-w-md mx-auto">

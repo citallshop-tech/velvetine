@@ -13,6 +13,7 @@ import { ResendVerificationButton } from "@/components/ResendVerificationButton"
 import { NavBadge } from "@/components/NavBadge";
 import { getUnreadCourseMessagesCount, getUnreadDirectMessagesCount } from "@/lib/unread";
 import { InstructorCalendar } from "@/components/InstructorCalendar";
+import { CalendarSubscribeButton } from "@/components/CalendarSubscribeButton";
 
 // OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - dashboard för
 // kursplattformen istället för dejting.
@@ -117,10 +118,21 @@ export default async function DashboardPage({
         <p className="text-ivory-muted text-sm mb-6">{user.email}</p>
 
         {/* HUVUDYTAN - kalendern är nu det första och största du ser. */}
-        <section className="mb-10">
+        <section className="mb-6">
           <InstructorCalendar
             initialCourses={taughtCourses.map((c) => ({ id: c.id, title: c.title, pendingCount: c._count.enrollments }))}
           />
+        </section>
+
+        {/* TILLAGD 2026-12-23 (på Christoffers begäran: "hur kopplar man
+            kaländern till ens telefons kaländer samt måste det också
+            stå tydligt att man kan göra det och hur") - tidigare bara
+            en liten diskret textlänk på /matches, lätt att missa. Visas
+            nu direkt här bredvid kalendern, med en alltid synlig
+            förklaring (precis som "Så fungerar kalendern"-rutan), inte
+            gömd bakom ett klick. */}
+        <section className="mb-10">
+          <CalendarSubscribeButton />
         </section>
 
         {/* Allt annat - lugnare, längre ner, mindre framträdande. */}

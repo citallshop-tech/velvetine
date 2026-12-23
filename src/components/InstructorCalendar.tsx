@@ -301,11 +301,20 @@ function CourseEditor({ courseId, onTitleChanged }: { courseId: string; onTitleC
     setSaved(false);
     setError(null);
     Promise.all([
-      fetch(`/api/courses/${courseId}`).then((r) => (r.ok ? r.json() : null)),
+      fetch(`/api/courses/${courseId}`).then(async (r) => ({ ok: r.ok, data: await r.json().catch(() => null) })),
       fetch(`/api/courses/${courseId}/images`).then((r) => (r.ok ? r.json() : null)),
-    ]).then(([courseData, imagesData]) => {
+    ]).then(([courseRes, imagesData]) => {
       if (cancelled) return;
-      if (courseData?.course) setCourse(courseData.course);
+      // BUGFIX 2026-12-23 (hittad vid genomgång/test): om hämtningen
+      // misslyckades (t.ex. nätverksfel) visades förut bara en tom ruta
+      // utan förklaring - det kunde se ut som att hela
+      // redigeringsfunktionen hade försvunnit. Visar nu ett tydligt
+      // felmeddelande istället för att bara rendera ingenting.
+      if (courseRes.ok && courseRes.data?.course) {
+        setCourse(courseRes.data.course);
+      } else {
+        setError(courseRes.data?.error ?? t("loadCourseFailed"));
+      }
       if (imagesData?.images) setImages(imagesData.images);
       setLoading(false);
     });
@@ -384,7 +393,7 @@ function CourseEditor({ courseId, onTitleChanged }: { courseId: string; onTitleC
     return <p className="text-xs text-ivory-muted">{t("loadingCourseInfo")}</p>;
   }
   if (!course) {
-    return null;
+    return <p className="text-xs text-wine">{error ?? t("loadCourseFailed")}</p>;
   }
 
   return (
@@ -715,7 +724,14 @@ function DayPanel({
       baseDate.setHours(h || 0, m || 0, 0, 0);
       const allDates = [baseDate.toISOString()];
       for (const extra of extraDates) {
-        const ed = new Date(extra);
+        // BUGFIX 2026-12-23 (hittad vid genomgång/test av hela flödet,
+        // inte rapporterad av Christoffer): new Date("ÅÅÅÅ-MM-DD") tolkas
+        // av JavaScript som UTC-midnatt, inte lokal midnatt. Att sedan
+        // köra setHours() på den (som sätter LOKAL tid) kunde hamna en
+        // dag fel för en instruktör i en annan tidszon än UTC+0. Bygger
+        // istället datumet direkt i lokal tid från år/månad/dag.
+        const [y, mo, da] = extra.split("-").map(Number);
+        const ed = new Date(y, (mo || 1) - 1, da || 1);
         ed.setHours(h || 0, m || 0, 0, 0);
         allDates.push(ed.toISOString());
       }
@@ -995,7 +1011,10 @@ function DayPanel({
             <ul className="flex flex-wrap gap-1 mt-2">
               {extraDates.map((d) => (
                 <li key={d} className="text-xs bg-surface-raised border border-border rounded-sm px-2 py-1 flex items-center gap-1">
-                  {new Date(d).toLocaleDateString(locale, { dateStyle: "short" })}
+                  {(() => {
+                    const [y, mo, da] = d.split("-").map(Number);
+                    return new Date(y, (mo || 1) - 1, da || 1).toLocaleDateString(locale, { dateStyle: "short" });
+                  })()}
                   <button onClick={() => setExtraDates(extraDates.filter((x) => x !== d))} className="text-ivory-muted hover:text-wine">
                     ×
                   </button>

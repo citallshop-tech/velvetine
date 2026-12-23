@@ -650,6 +650,17 @@
     "uploadingImage": "Subiendo...",
     "removeImage": "Quitar",
     "imageUploadFailed": "No se pudo subir la imagen.",
-    "editSaveFailed": "No se pudieron guardar los cambios."
+    "editSaveFailed": "No se pudieron guardar los cambios.",
+    "loadCourseFailed": "No se pudo cargar la información del curso. Intenta cerrar y volver a abrir la fecha.",
+    "syncTitle": "📅 Sincronizar con el calendario de tu móvil",
+    "syncAlwaysHint": "Todas tus sesiones de curso (y los cursos a los que te has unido) aparecen automáticamente en tu app de calendario habitual - nunca tienes que añadirlas a mano.",
+    "syncOpenToggle": "Ver cómo",
+    "syncExplainTitle": "Cómo hacerlo",
+    "syncExplainBody": "En tu móvil, toca el botón de abajo y tu app de calendario se abrirá y te preguntará si quieres añadir la suscripción - toca que sí. En un ordenador: copia el enlace y pégalo en Google Calendar u Outlook en \"Añadir calendario por URL\".",
+    "syncFetchingLink": "Obteniendo enlace...",
+    "syncOpenInPhoneApp": "Abrir en la app de calendario del móvil",
+    "syncCopyButton": "Copiar",
+    "syncCopiedLabel": "¡Copiado!",
+    "syncGoogleOutlookHint": "Google Calendar/Outlook: pega el enlace en \"Añadir calendario por URL\"."
   }
 }

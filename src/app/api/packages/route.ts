@@ -39,7 +39,10 @@ export async function POST(request: NextRequest) {
   }
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user?.tierId || user.subscriptionStatus !== "ACTIVE") {
+  // RÄTTAD 2026-12-23 - samma admin-bypass som api/courses/route.ts
+  // fick tidigare (se den filen för bakgrund). Utan den blockerades
+  // Christoffers eget admin-/testkonto från att ens skapa ett paket.
+  if (!user?.isAdmin && (!user?.tierId || user.subscriptionStatus !== "ACTIVE")) {
     return NextResponse.json(
       { error: "Du behöver en aktiv kursledarplan för att skapa ett paket." },
       { status: 403 }
