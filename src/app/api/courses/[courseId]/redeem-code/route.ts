@@ -119,7 +119,7 @@ export async function POST(
 
         return { enrollment } as const;
       },
-      { isolation: Prisma.TransactionIsolationLevel.Serializable }
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
     );
 
     if ("error" in result) {
