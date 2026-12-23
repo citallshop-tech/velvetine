@@ -264,7 +264,7 @@ export default async function PublicCoursePage({
           </div>
         )}
 
-        {userId && !existingEnrollment && (
+        {userId && !existingEnrollment && !isPreviewing && (
           <div className="border border-border rounded-sm bg-surface p-4">
             <p className="text-ivory-muted text-sm mb-2">
               Har du inte fått en kod än men vill fråga kursledaren om en plats?
