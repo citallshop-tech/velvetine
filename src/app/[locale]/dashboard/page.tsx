@@ -12,6 +12,7 @@ import { UpdatePaymentButton } from "@/components/UpdatePaymentButton";
 import { ResendVerificationButton } from "@/components/ResendVerificationButton";
 import { NavBadge } from "@/components/NavBadge";
 import { getUnreadCourseMessagesCount, getUnreadDirectMessagesCount } from "@/lib/unread";
+import { InstructorCalendar } from "@/components/InstructorCalendar";
 
 // OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - dashboard för
 // kursplattformen istället för dejting. Boost/Inkognito/Butik/Vem-gillar-
@@ -53,9 +54,18 @@ export default async function DashboardPage({
   const e = await getTranslations("EmailVerification");
   const u = await getTranslations("Upgrade");
 
-  const [unreadCourses, unreadDirect] = await Promise.all([
+  const [unreadCourses, unreadDirect, taughtCourses] = await Promise.all([
     getUnreadCourseMessagesCount(userId),
     getUnreadDirectMessagesCount(userId),
+    prisma.course.findMany({
+      where: { instructorId: userId },
+      select: {
+        id: true,
+        title: true,
+        _count: { select: { enrollments: { where: { status: "PENDING" } } } },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
   ]);
 
   return (
@@ -80,7 +90,8 @@ export default async function DashboardPage({
         }
       />
 
-      <main className="max-w-2xl">
+      <main className="flex flex-col xl:flex-row gap-10 items-start">
+      <div className="max-w-2xl w-full">
         {user.subscriptionStatus === "PAST_DUE" && (
           <div className="border border-gold-bright rounded-sm bg-surface-raised p-4 mb-8 flex items-center justify-between gap-4 flex-wrap">
             <div>
@@ -138,6 +149,21 @@ export default async function DashboardPage({
         <AccountClosureSection />
 
         <AppFooter />
+      </div>
+
+      {/* TILLAGD 2026-12-23 (på Christoffers begäran: "det borde vara
+          lätt och smidigt att de kalendern direkt på första sidan") -
+          kalendern inbäddad direkt här, inte bara en länk till en
+          separat sida. Visas bara för den som faktiskt håller i minst
+          en kurs - en ren deltagare har ingen användning för den. */}
+      {taughtCourses.length > 0 && (
+        <div className="w-full xl:w-[32rem] shrink-0">
+          <h2 className="text-ivory mb-3">📅 Kalender</h2>
+          <InstructorCalendar
+            initialCourses={taughtCourses.map((c) => ({ id: c.id, title: c.title, pendingCount: c._count.enrollments }))}
+          />
+        </div>
+      )}
       </main>
     </div>
   );
