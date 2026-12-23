@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { getSessionUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AppHeader } from "@/components/AppHeader";
@@ -133,6 +133,20 @@ export default async function CourseDetailPage({
         />
         <div className="mb-4">
           <ShareCourseButton title={course.title} url={`/courses/${courseId}`} />
+          {/* TILLAGD 2026-12-23 (hittad via test) - kursledaren hamnade
+              alltid här i kursrummet om hen öppnade sin egen publika
+              kurssida, och kunde därför aldrig se exakt vad en spekulant
+              ser (bilder, recensioner, beskrivning) utan att logga ut
+              eller öppna ett inkognitofönster. ?preview=1 på den publika
+              sidan hoppar nu över den omdirigeringen just för hen. */}
+          {isInstructor && (
+            <Link
+              href={`/courses/${courseId}?preview=1`}
+              className="text-xs text-ivory-muted hover:text-gold mt-1 inline-block"
+            >
+              {c("previewAsVisitor")}
+            </Link>
+          )}
         </div>
 
         {/* TILLAGD 2026-12-23 (på Christoffers begäran: "det finns inget

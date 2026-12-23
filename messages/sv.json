@@ -471,7 +471,10 @@
     "locationAddressLabel": "Plats",
     "locationAddressHint": "Visas bara för godkända deltagare.",
     "leaveCourse": "Lämna kursen",
-    "leaveConfirm": "Är du säker på att du vill lämna kursen? Du kan ansöka om att gå med igen senare, men kursledaren måste godkänna dig på nytt."
+    "leaveConfirm": "Är du säker på att du vill lämna kursen? Du kan ansöka om att gå med igen senare, men kursledaren måste godkänna dig på nytt.",
+    "previewAsVisitor": "👁 Förhandsgranska som besökare",
+    "previewBanner": "Så här ser besökare din kurssida - inga knappar nedan fungerar i förhandsgranskning.",
+    "previewBackToRoom": "← Tillbaka till kursrummet"
   },
   "Packages": {
     "title": "Kurspaket",

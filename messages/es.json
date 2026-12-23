@@ -471,7 +471,10 @@
     "locationAddressLabel": "Ubicación",
     "locationAddressHint": "Solo se muestra a los participantes aprobados.",
     "leaveCourse": "Abandonar el curso",
-    "leaveConfirm": "¿Seguro que quieres abandonar este curso? Puedes volver a solicitar unirte más adelante, pero el instructor tendrá que aprobarte de nuevo."
+    "leaveConfirm": "¿Seguro que quieres abandonar este curso? Puedes volver a solicitar unirte más adelante, pero el instructor tendrá que aprobarte de nuevo.",
+    "previewAsVisitor": "👁 Vista previa como visitante",
+    "previewBanner": "Así es como ven los visitantes tu página de curso - ninguno de los botones de abajo funciona en la vista previa.",
+    "previewBackToRoom": "← Volver a la sala del curso"
   },
   "Packages": {
     "title": "Paquetes de cursos",

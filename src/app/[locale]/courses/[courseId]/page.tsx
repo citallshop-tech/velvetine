@@ -54,10 +54,13 @@ export async function generateMetadata({
 
 export default async function PublicCoursePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string; courseId: string }>;
+  searchParams: Promise<{ preview?: string }>;
 }) {
   const { locale, courseId } = await params;
+  const { preview } = await searchParams;
   const userId = await getSessionUserId();
 
   const course = await prisma.course.findUnique({
@@ -73,12 +76,15 @@ export default async function PublicCoursePage({
   const isInstructor = userId !== null && course.instructorId === userId;
 
   // Kursledaren själv, eller en som redan är godkänd deltagare, hör
-  // hemma i kursrummet, inte på den här infosidan.
-  if (isInstructor) {
+  // hemma i kursrummet, inte på den här infosidan. UNDANTAG: kursledaren
+  // kan be om ?preview=1 (länk från kursrummet) för att se exakt vad en
+  // spekulant ser, utan att behöva logga ut eller öppna inkognitoläge.
+  if (isInstructor && preview !== "1") {
     redirect({ href: `/matches/${courseId}`, locale });
     return;
   }
-  const existingEnrollment = userId
+  const isPreviewing = isInstructor && preview === "1";
+  const existingEnrollment = userId && !isPreviewing
     ? await prisma.enrollment.findUnique({ where: { courseId_userId: { courseId, userId } } })
     : null;
   if (existingEnrollment?.status === "ACTIVE") {
@@ -88,8 +94,9 @@ export default async function PublicCoursePage({
 
   // En kurs som inte är publicerad (DRAFT) ska inte gå att hitta via
   // den publika sidan av någon utomstående - bara kursledaren ser
-  // utkast, och den redirectas redan till /matches ovan.
-  if (course.status !== "PUBLISHED") {
+  // utkast (även i förhandsgranskning - annars kan hen aldrig se sidan
+  // innan kursen publicerats).
+  if (course.status !== "PUBLISHED" && !isPreviewing) {
     redirect({ href: "/discover", locale });
     return;
   }
@@ -223,7 +230,19 @@ export default async function PublicCoursePage({
       <CourseReviews courseId={courseId} isInstructor={false} />
 
       <div className="max-w-md mx-auto w-full px-1 pb-10 flex flex-col gap-4">
-        {userId && (
+        {isPreviewing && (
+          <div className="border border-gold/40 rounded-sm bg-surface-raised p-4 text-center">
+            <p className="text-ivory text-sm mb-2">{c("previewBanner")}</p>
+            <Link
+              href={`/matches/${courseId}`}
+              className="text-gold hover:text-gold-bright text-sm"
+            >
+              {c("previewBackToRoom")}
+            </Link>
+          </div>
+        )}
+
+        {userId && !isPreviewing && (
           <RedeemCodeForm courseId={courseId} courseRoomHref={`/matches/${courseId}`} loggedIn />
         )}
 

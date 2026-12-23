@@ -471,7 +471,10 @@
     "locationAddressLabel": "Ort",
     "locationAddressHint": "Wird nur genehmigten Teilnehmern angezeigt.",
     "leaveCourse": "Kurs verlassen",
-    "leaveConfirm": "Bist du sicher, dass du diesen Kurs verlassen möchtest? Du kannst später erneut eine Anfrage stellen, aber der Kursleiter muss dich dann wieder bestätigen."
+    "leaveConfirm": "Bist du sicher, dass du diesen Kurs verlassen möchtest? Du kannst später erneut eine Anfrage stellen, aber der Kursleiter muss dich dann wieder bestätigen.",
+    "previewAsVisitor": "👁 Als Besucher ansehen",
+    "previewBanner": "So sehen Besucher deine Kursseite - keine der Schaltflächen unten funktioniert in der Vorschau.",
+    "previewBackToRoom": "← Zurück zum Kursraum"
   },
   "Packages": {
     "title": "Kurspakete",

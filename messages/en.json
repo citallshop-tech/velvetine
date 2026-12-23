@@ -471,7 +471,10 @@
     "locationAddressLabel": "Location",
     "locationAddressHint": "Only shown to approved participants.",
     "leaveCourse": "Leave course",
-    "leaveConfirm": "Are you sure you want to leave this course? You can request to join again later, but the instructor will need to approve you again."
+    "leaveConfirm": "Are you sure you want to leave this course? You can request to join again later, but the instructor will need to approve you again.",
+    "previewAsVisitor": "👁 Preview as a visitor",
+    "previewBanner": "This is what visitors see on your course page - none of the buttons below work in preview mode.",
+    "previewBackToRoom": "← Back to the course room"
   },
   "Packages": {
     "title": "Course packages",
