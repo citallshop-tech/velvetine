@@ -1,6 +1,19 @@
-// Bump this on every deploy where cached assets should be invalidated.
+import { NextResponse } from "next/server";
+
+// FLYTTAD HIT 2026-12-23 - sw.js låg tidigare som en vanlig statisk fil i
+// public/, men Vercels edge-cache levererade ibland en cachead
+// Brotli-komprimerad kopia (content-encoding: br, x-vercel-cache: HIT) som
+// webbläsarens riktiga navigator.serviceWorker.register()-anrop inte kunde
+// hantera - trots att en vanlig fetch() fungerade perfekt (det är därför
+// detta inte syntes förrän vi testade registreringen direkt, inte bara
+// fetch). Genom att servera filen via en route handler styr vi
+// cache-headrarna helt själva och undviker den trasiga edge-cachen.
+
+export const dynamic = "force-dynamic";
+
+const SW_SOURCE = `// Bump this on every deploy where cached assets should be invalidated.
 const CACHE_VERSION = "velvetine-v1";
-const STATIC_CACHE = `${CACHE_VERSION}-static`;
+const STATIC_CACHE = \`\${CACHE_VERSION}-static\`;
 
 const PRECACHE_URLS = [
   "/offline.html",
@@ -107,3 +120,15 @@ self.addEventListener("notificationclick", (event) => {
     })
   );
 });
+`;
+
+export async function GET() {
+  return new NextResponse(SW_SOURCE, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/javascript; charset=utf-8",
+      "Cache-Control": "no-cache, no-store, must-revalidate",
+      "Service-Worker-Allowed": "/",
+    },
+  });
+}
