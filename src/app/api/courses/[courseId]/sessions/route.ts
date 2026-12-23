@@ -23,18 +23,31 @@ export async function GET(
   const sessions = await prisma.courseSession.findMany({
     where: { courseId },
     orderBy: { startAt: "asc" },
-    include: { _count: { select: { enrollments: { where: { status: "ACTIVE" } } } } },
   });
+
+  // ÄNDRAD 2026-12-23 - räknar aktiva anmälda PER tillfälle med en
+  // separat groupBy-fråga istället för Prisma's filtrerade
+  // relations-räkning (_count.select.enrollments.where), som kräver
+  // en preview-flagga ("filteredRelationCount") vi inte har aktiverad
+  // och som fick hela builden att krascha på Vercel (TypeScript-fel:
+  // "'_count' does not exist in type 'CourseSessionInclude'").
+  const counts = await prisma.enrollment.groupBy({
+    by: ["sessionId"],
+    where: { courseId, status: "ACTIVE", sessionId: { not: null } },
+    _count: { _all: true },
+  });
+  const countBySessionId = new Map(counts.map((c) => [c.sessionId as string, c._count._all]));
 
   return NextResponse.json({
     sessions: sessions.map((s) => {
       const capacity = s.capacity ?? course.maxParticipants;
+      const spotsTaken = countBySessionId.get(s.id) ?? 0;
       return {
         id: s.id,
         startAt: s.startAt.toISOString(),
         capacity,
-        spotsTaken: s._count.enrollments,
-        spotsLeft: capacity === null ? null : Math.max(0, capacity - s._count.enrollments),
+        spotsTaken,
+        spotsLeft: capacity === null ? null : Math.max(0, capacity - spotsTaken),
         publicNote: s.publicNote,
       };
     }),

@@ -6,6 +6,7 @@ import { AppFooter } from "@/components/AppFooter";
 import { AppHeader } from "@/components/AppHeader";
 import { ShareCourseInline } from "@/components/ShareCourseInline";
 import { PackageRedeemForm } from "@/components/PackageRedeemForm";
+import { CalendarSubscribeButton } from "@/components/CalendarSubscribeButton";
 
 // OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - "Mina kurser"
 // istället för en-mot-en matchlista. Tre sektioner: kurser jag HÅLLER I
@@ -31,7 +32,10 @@ export default async function MyCoursesPage({
     }),
     prisma.enrollment.findMany({
       where: { userId, status: { in: ["ACTIVE", "PENDING"] } },
-      include: { course: { include: { instructor: { select: { displayName: true } } } } },
+      include: {
+        course: { include: { instructor: { select: { displayName: true } } } },
+        session: true,
+      },
       orderBy: { requestedAt: "desc" },
     }),
   ]);
@@ -74,6 +78,7 @@ export default async function MyCoursesPage({
 
       <div className="max-w-md mx-auto mb-6">
         <PackageRedeemForm />
+        <CalendarSubscribeButton />
       </div>
 
       <div className="max-w-md mx-auto flex flex-col gap-8">
@@ -115,6 +120,14 @@ export default async function MyCoursesPage({
               >
                 <p className="text-ivory truncate">{e.course.title}</p>
                 <p className="text-xs text-ivory-muted">{e.course.instructor.displayName}</p>
+                {e.session && (
+                  <p className="text-xs text-gold mt-1">
+                    {e.session.startAt.toLocaleString("sv-SE", { dateStyle: "medium", timeStyle: "short" })}
+                  </p>
+                )}
+                {e.session?.participantNote && (
+                  <p className="text-xs text-ivory-muted italic mt-0.5">{e.session.participantNote}</p>
+                )}
               </Link>
             ))}
             {pendingEnrollments.map((e) => (

@@ -63,9 +63,18 @@ export async function POST(
   const upcomingSessions = await prisma.courseSession.findMany({
     where: { courseId, startAt: { gte: new Date(Date.now() - 60 * 60 * 1000) } },
     orderBy: { startAt: "asc" },
-    include: { _count: { select: { enrollments: { where: { status: "ACTIVE" } } } } },
   });
   if (upcomingSessions.length > 0) {
+    // ÄNDRAD 2026-12-23 - samma fix som sessions/route.ts: filtrerad
+    // relations-räkning (_count.where) kräver en preview-flagga vi inte
+    // har aktiverad och kraschade Vercel-builden. Separat groupBy istället.
+    const sessionCounts = await prisma.enrollment.groupBy({
+      by: ["sessionId"],
+      where: { courseId, status: "ACTIVE", sessionId: { not: null } },
+      _count: { _all: true },
+    });
+    const countBySessionId = new Map(sessionCounts.map((c) => [c.sessionId as string, c._count._all]));
+
     const requestedSessionId = typeof body?.sessionId === "string" ? body.sessionId : null;
     const candidate = requestedSessionId
       ? upcomingSessions.find((s) => s.id === requestedSessionId)
@@ -79,8 +88,9 @@ export async function POST(
       );
     }
     const capacity = candidate.capacity ?? course.maxParticipants;
+    const spotsTaken = countBySessionId.get(candidate.id) ?? 0;
     const alreadyOnThisSession = existingForMe?.status === "ACTIVE" && existingForMe.sessionId === candidate.id;
-    if (capacity !== null && candidate._count.enrollments >= capacity && !alreadyOnThisSession) {
+    if (capacity !== null && spotsTaken >= capacity && !alreadyOnThisSession) {
       return NextResponse.json({ error: "Det valda tillfället är fullbokat." }, { status: 400 });
     }
     sessionId = candidate.id;

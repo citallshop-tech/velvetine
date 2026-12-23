@@ -61,6 +61,14 @@ model User {
   bio                    String?   @db.Text
   occupation             String?   // t.ex. "Personlig tränare", "Pianolärare" - syns på profilen/kurssidan
 
+  // TILLAGD 2026-12-23 (på Christoffers begäran) - en hemlig, slumpad
+  // token som används i den privata ICS-kalenderlänken
+  // (/api/calendar/[token].ics). Länken innehåller token i stället för
+  // userId så den kan delas med en telefon-kalender-app utan inloggning,
+  // men ändå inte gissas av någon annan. Genereras första gången
+  // personen öppnar kalenderlänken.
+  calendarToken          String?   @unique
+
   tierId                 String?
   tier                   Tier?     @relation(fields: [tierId], references: [id])
   stripeCustomerId       String?   @unique
@@ -279,6 +287,21 @@ model Course {
   status          CourseStatus       @default(DRAFT)
   boostedUntil    DateTime?          // extra synlighet i katalogen, om vi bygger en boost-funktion senare
 
+  // TILLAGD 2026-12-23 (på Christoffers begäran) - kurskoden kursledaren
+  // skickar till en kund EFTER att hen fått betalt. Att mata in rätt kod
+  // på den publika kurssidan ger ACTIVE-status direkt, utan att
+  // kursledaren behöver godkänna manuellt (hen har redan "godkänt"
+  // genom att skicka ut just den här koden). Koden är unik per KURS,
+  // inte per kursledare - så en kod till kursledarens grupp 1 (12 jan)
+  // kan aldrig råka släppa in någon i grupp 2 (20 jan), även om det är
+  // samma kursledare och samma ämne. Null = ingen kod skapad än, kursen
+  // kan bara nås via "Begär att gå med" (manuellt godkännande).
+  // Kursledaren kan när som helst skapa en NY kod (den gamla slutar då
+  // fungera) - redan godkända deltagare förlorar INTE sin plats av det,
+  // eftersom deras Enrollment-rad redan finns oberoende av koden.
+  joinCode        String?            @unique
+  joinCodeUpdatedAt DateTime?
+
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
 
@@ -290,6 +313,7 @@ model Course {
   materials       CourseMaterial[]
   images          CourseImage[]
   reviews         CourseReview[]
+  packages        PackageCourse[]
 
   @@index([instructorId])
   @@index([status])
@@ -360,6 +384,29 @@ model CourseSession {
   remindersSentAt  DateTime?
   createdAt        DateTime  @default(now())
 
+  // TILLAGD 2026-12-23 (på Christoffers begäran) - "9/10 lediga platser
+  // på 1 juni, 5/15 lediga på 13 juni": en kurs kan nu ha FLERA bokningsbara
+  // datum, var och en med sin egen platsgräns. Null = använd kursens
+  // generella maxParticipants istället (samma som innan, för en kurs
+  // med bara ett datum/löpande grupp).
+  capacity         Int?
+
+  // TILLAGD 2026-12-23 (på Christoffers begäran) - tre separata
+  // informationskanaler för samma tillfälle, så kursledaren alltid vet
+  // vem som ser vad:
+  //   - publicNote: visas för ALLA på kursens publika sida (t.ex. "ta
+  //     med egna köksknivar om ni har").
+  //   - participantNote: visas BARA för godkända deltagare i just den
+  //     här kursen, i kursrummet - t.ex. "den här gången gör vi X".
+  //   - instructorNote: syns BARA för kursledaren själv, ett eget
+  //     minne/påminnelse ("handla in grejer", "kursen börjar 18:00
+  //     imorgon") - delas aldrig med någon.
+  publicNote       String?   @db.Text
+  participantNote  String?   @db.Text
+  instructorNote   String?   @db.Text
+
+  enrollments      Enrollment[]
+
   @@index([courseId])
   @@index([startAt])
 }
@@ -400,7 +447,34 @@ model CoursePackage {
   active        Boolean  @default(true)
   createdAt     DateTime @default(now())
 
+  // TILLAGD 2026-12-23 (på Christoffers begäran) - precis som en enskild
+  // kurs kan ett PAKET (flera specifika kurser, t.ex. grundkurs +
+  // uppföljningskurs 2-3) få en egen kod. Den som matar in paketkoden
+  // blir ACTIVE i ALLA kurser kopplade till paketet (se PackageCourse)
+  // i ett enda steg, istället för att behöva en kod per kurs.
+  joinCode      String?  @unique
+  joinCodeUpdatedAt DateTime?
+
+  courses       PackageCourse[]
+
   @@index([instructorId])
+}
+
+// TILLAGD 2026-12-23 - kopplingstabell mellan ett paket och de specifika
+// kurser det ger tillgång till. Kursledaren väljer själv vilka kurser
+// som ingår (t.ex. "Matlagning grupp 1" + "Matlagning grupp 12" +
+// "Matlagning grupp 20" för ett helt-terminen-paket, eller bara de två
+// uppföljningskurserna för ett "redan gått grundkursen"-paket).
+model PackageCourse {
+  id        String        @id @default(cuid())
+  packageId String
+  package   CoursePackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  courseId  String
+  course    Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@unique([packageId, courseId])
+  @@index([courseId])
 }
 
 // TILLAGD 2026-12-03 (på Christoffers begäran): en kursledare ska kunna
@@ -428,6 +502,16 @@ model Enrollment {
   user        User             @relation(fields: [userId], references: [id])
   status      EnrollmentStatus @default(PENDING)
   requestedAt DateTime         @default(now())
+
+  // TILLAGD 2026-12-23 (på Christoffers begäran) - vilket SPECIFIKT
+  // datum/tillfälle den här anmälan gäller, för kurser med flera
+  // bokningsbara datum (se CourseSession.capacity). Null = kursen har
+  // bara ett löpande tillfälle (gamla beteendet, oförändrat). En kod
+  // behövs fortfarande bara EN gång per kurs (inte en per datum) -
+  // deltagaren väljer själv ett ledigt datum när koden löses in, se
+  // redeem-code/route.ts.
+  sessionId   String?
+  session     CourseSession?   @relation(fields: [sessionId], references: [id])
   // Satt när kursledaren godkänner (status -> ACTIVE). null så länge
   // förfrågan väntar eller om den nekades/kastades ut.
   joinedAt    DateTime?
@@ -439,6 +523,7 @@ model Enrollment {
   @@unique([courseId, userId])
   @@index([userId])
   @@index([courseId, status])
+  @@index([sessionId, status])
 }
 
 // Gruppchatt - en tråd per kurs, delad av kursledaren och alla

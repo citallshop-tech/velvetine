@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUserId } from "@/lib/auth";
+import { sendPushToUser } from "@/lib/push";
 
 // ÄNDRAD 2026-12-23 - PATCH: kursledaren uppdaterar platsgräns och de
 // tre notis-fälten (public/participant/instructor) för ett tillfälle.
@@ -73,7 +74,37 @@ export async function PATCH(
       typeof body.instructorNote === "string" ? body.instructorNote.trim().slice(0, 1000) || null : null;
   }
 
+  const participantNoteChanged =
+    "participantNote" in data && data.participantNote !== session.participantNote && data.participantNote;
+
   const updated = await prisma.courseSession.update({ where: { id: sessionId }, data });
+
+  // TILLAGD 2026-12-23 (på Christoffers begäran: "deltagare ska... få
+  // notiser för alla saker som händer") - så fort kursledaren sparar en
+  // ny "till deltagarna"-notis pushas den direkt till alla som är
+  // aktiva deltagare på just det här tillfället (eller hela kursen, om
+  // kursen inte har flera datum och ingen sessionId är satt på
+  // anmälan).
+  if (participantNoteChanged) {
+    const activeEnrollments = await prisma.enrollment.findMany({
+      where: {
+        courseId,
+        status: "ACTIVE",
+        OR: [{ sessionId: updated.id }, { sessionId: null }],
+      },
+      select: { userId: true },
+    });
+    await Promise.all(
+      activeEnrollments.map((e) =>
+        sendPushToUser(e.userId, {
+          title: course.title,
+          body: String(data.participantNote).slice(0, 120),
+          url: `/matches/${courseId}`,
+        })
+      )
+    );
+  }
+
   return NextResponse.json({
     session: {
       id: updated.id,

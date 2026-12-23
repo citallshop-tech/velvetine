@@ -107,15 +107,25 @@ export default async function PublicCoursePage({
   const upcomingSessions = await prisma.courseSession.findMany({
     where: { courseId, startAt: { gte: new Date() } },
     orderBy: { startAt: "asc" },
-    include: { _count: { select: { enrollments: { where: { status: "ACTIVE" } } } } },
   });
+  // ÄNDRAD 2026-12-23 - samma fix som i sessions/route.ts: filtrerad
+  // relations-räkning (_count.where) kräver en preview-flagga vi inte
+  // har, och kraschade Vercel-builden. Räknar aktiva anmälda per
+  // tillfälle med en separat groupBy-fråga istället.
+  const sessionCounts = await prisma.enrollment.groupBy({
+    by: ["sessionId"],
+    where: { courseId, status: "ACTIVE", sessionId: { not: null } },
+    _count: { _all: true },
+  });
+  const countBySessionId = new Map(sessionCounts.map((c) => [c.sessionId as string, c._count._all]));
   const sessionRows = upcomingSessions.map((s) => {
     const capacity = s.capacity ?? course.maxParticipants;
+    const spotsTaken = countBySessionId.get(s.id) ?? 0;
     return {
       id: s.id,
       startAt: s.startAt,
       capacity,
-      spotsLeft: capacity === null ? null : Math.max(0, capacity - s._count.enrollments),
+      spotsLeft: capacity === null ? null : Math.max(0, capacity - spotsTaken),
       publicNote: s.publicNote,
     };
   });
