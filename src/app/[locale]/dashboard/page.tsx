@@ -14,7 +14,6 @@ import { NavBadge } from "@/components/NavBadge";
 import { getUnreadCourseMessagesCount, getUnreadDirectMessagesCount } from "@/lib/unread";
 import { InstructorCalendar } from "@/components/InstructorCalendar";
 import { CalendarSubscribeButton } from "@/components/CalendarSubscribeButton";
-import { InstallAppButton } from "@/components/InstallAppButton";
 
 // OMSKRIVEN 2026-12-03 (se claude/velvetine-status.md) - dashboard för
 // kursplattformen istället för dejting.
@@ -96,11 +95,6 @@ export default async function DashboardPage({
       />
 
       <main className="max-w-6xl">
-        {/* TILLAGD 2026-12-23 (Christoffer: "man ska kunna ladda ner den
-            på allt") - tydlig, synlig installationsruta högst upp, med
-            plattformsspecifik logik (se InstallAppButton.tsx). */}
-        <InstallAppButton />
-
         {user.subscriptionStatus === "PAST_DUE" && (
           <div className="border border-gold-bright rounded-sm bg-surface-raised p-4 mb-6 flex items-center justify-between gap-4 flex-wrap">
             <div>
