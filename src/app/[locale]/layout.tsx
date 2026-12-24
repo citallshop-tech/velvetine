@@ -39,6 +39,11 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
     title: "Velvetine",
   },
+  // Google Search Console-verifiering (2026-12-24), för att sajten ska
+  // kunna indexeras och hittas via Google-sökningar.
+  verification: {
+    google: "rRw2imPm-BRCyld3CtvuFnXsoRHIisMAu_Uakz_4lZ0",
+  },
 };
 
 export const viewport: Viewport = {
