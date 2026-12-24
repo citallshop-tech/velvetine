@@ -43,6 +43,9 @@ export const metadata: Metadata = {
   // kunna indexeras och hittas via Google-sökningar.
   verification: {
     google: "rRw2imPm-BRCyld3CtvuFnXsoRHIisMAu_Uakz_4lZ0",
+    other: {
+      "msvalidate.01": ["B847E606EFF01EBA320B19B7E4DC88DE"],
+    },
   },
 };
 
